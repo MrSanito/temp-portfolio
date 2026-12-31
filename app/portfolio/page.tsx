@@ -21,7 +21,10 @@ export const metadata: Metadata = {
       'Real-time AI voice agents, telephony pipelines, full-stack web apps, and scalable backend systems.',
   },
   icons: {
-    icon: PORTFOLIO_ASSETS.favicon,
+    icon: [
+      { url: PORTFOLIO_ASSETS.favicon, type: 'image/png' },
+    ],
+    shortcut: PORTFOLIO_ASSETS.favicon,
     apple: PORTFOLIO_ASSETS.favicon,
   },
 }
@@ -33,7 +36,7 @@ export default function PortfolioPage() {
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Freehand&family=Manrope:wght@500;600;700&family=Mona+Sans:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700&family=Noto+Serif+JP:wght@400;700&family=Noto+Serif+KR:wght@400;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caveat:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Freehand&family=Manrope:wght@500;600;700&family=Mona+Sans:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700&family=Noto+Serif+JP:wght@400;700&family=Noto+Serif+KR:wght@400;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap"
       />
       <PortfolioClient />
     </>

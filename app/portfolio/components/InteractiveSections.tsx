@@ -23,6 +23,20 @@ export function TickerBand({
   bgColor: string
   className?: string
 }) {
+  const ref = useRef<HTMLDivElement | null>(null)
+  const [inView, setInView] = useState(true)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries.some((e) => e.isIntersecting)),
+      { rootMargin: '120px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   const repeated = Array.from({ length: 8 }, (_, idx) => (
     <span key={idx} className="nk-ticker-text">
       {text}
@@ -30,7 +44,7 @@ export function TickerBand({
   ))
 
   return (
-    <div className={`nk-ticker-band ${className}`}>
+    <div ref={ref} data-inview={inView} className={`nk-ticker-band ${className}`}>
       <div className="nk-ticker-ribbon" style={{ backgroundColor: bgColor }}>
         <div className="nk-ticker-track">
           {repeated}
@@ -108,136 +122,15 @@ function ServiceIcon({ iconKey }: { iconKey: ServiceItem['iconKey'] }) {
   )
 }
 
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
-// Tactile slam-in overshoot easing (feels like slapping a real card onto a desk)
-const easeOutBack = (t: number) => {
-  const c1 = 1.35
-  const c3 = c1 + 1
-  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2)
-}
-
 export function ServicesSection() {
-  const sectionRef = useRef<HTMLElement | null>(null)
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([])
-  const [activeIdx, setActiveIdx] = useState(0)
-
-  const total = SERVICES.length
-  const transitions = Math.max(1, total - 1)
-  // Scroll travel: 76svh per card transition + 26svh settle hold before un-sticking
-  const sectionHeightSvH = 100 + transitions * 76 + 26
-
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-
-    let rafId = 0
-
-    const updateStack = () => {
-      rafId = 0
-      const section = sectionRef.current
-      if (!section) return
-
-      const rect = section.getBoundingClientRect()
-      const maxScroll = section.offsetHeight - window.innerHeight
-      const rawProgress = maxScroll > 0 ? clamp01(-rect.top / maxScroll) : 0
-      // Hold final stacked card cleanly in place for the last 12% of scroll travel
-      const deckProgress = clamp01(rawProgress / 0.88) * transitions
-      const isCompact = window.innerWidth < 768
-      // Keep the bold alternating tilt as part of the static visual design even under reduced motion;
-      // only soften the diagonal whip-in & overshoot animation when prefers-reduced-motion is on.
-      const tiltScale = isCompact ? 0.5 : 1
-      const fanXScale = isCompact ? 0.4 : 1
-      const motionScale = prefersReduced ? 0 : 1
-
-      let nearest = 0
-      SERVICES.forEach((svc, i) => {
-        const card = cardRefs.current[i]
-        if (!card) return
-
-        const linearEnter = i === 0 ? 1 : clamp01(deckProgress - (i - 1))
-        const enter =
-          i === 0 ? 1 : prefersReduced ? linearEnter : easeOutBack(linearEnter)
-        const buried = Math.max(0, Math.min(transitions, deckProgress - i))
-
-        if (linearEnter >= 0.45) nearest = i
-
-        // Alternating opposite-end direction: even cards lean/fan LEFT, odd cards lean/fan RIGHT
-        const dir = i % 2 === 0 ? -1 : 1
-        // As newer cards slam on top, buried cards kick farther out & tilt sharper like a messy desk stack
-        const fanX = dir * buried * 28 * fanXScale
-        const buriedLiftY = buried * (isCompact ? 9 : 12)
-        const baseTilt = svc.tiltDeg * tiltScale
-        const buriedTilt = dir * buried * 1.4 * tiltScale
-        const scale = 1 - buried * 0.028
-
-        // Corner pivot alternates opposite ends so each card visibly swings from its own end!
-        card.style.transformOrigin = i % 2 === 0 ? '14% 50%' : '86% 50%'
-
-        if (i === 0) {
-          const rot = baseTilt + buriedTilt
-          card.style.transform = `translate3d(${fanX.toFixed(1)}px, ${(-buriedLiftY).toFixed(1)}px, 0) scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`
-          card.style.opacity = '1'
-          card.style.filter = buried > 0.02 ? `saturate(${(1 - buried * 0.06).toFixed(3)}) brightness(${(1 - buried * 0.025).toFixed(3)})` : 'none'
-          return
-        }
-
-        const offscreenY = Math.max(window.innerHeight * 0.92, 620)
-        const offscreenX = dir * (isCompact ? 130 : 320) * motionScale
-        const enterY = (1 - enter) * offscreenY
-        const enterX = (1 - enter) * offscreenX
-        // Starts wildly rotated off-angle, whips around to its bold alternating tilt with overshoot
-        const entryTilt = (1 - enter) * dir * 24 * tiltScale * motionScale
-        const slapScale = 1 + (1 - Math.min(1, linearEnter)) * 0.09 * motionScale
-        const x = enterX + fanX
-        const y = enterY - buriedLiftY
-        const rot = baseTilt + buriedTilt + entryTilt
-        const cardOpacity = linearEnter > 0.01 ? Math.min(1, 0.35 + linearEnter * 1.4) : 0
-
-        card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${(scale * slapScale).toFixed(4)}) rotate(${rot.toFixed(2)}deg)`
-        card.style.opacity = cardOpacity.toFixed(3)
-        card.style.filter = buried > 0.02 ? `saturate(${(1 - buried * 0.06).toFixed(3)}) brightness(${(1 - buried * 0.025).toFixed(3)})` : 'none'
-      })
-
-      setActiveIdx((prev) => (prev === nearest ? prev : nearest))
-    }
-
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(updateStack)
-    }
-
-    updateStack()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll, { passive: true })
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
-  }, [transitions])
-
-  const jumpToCard = (idx: number) => {
-    const section = sectionRef.current
-    if (!section) return
-    const sectionTop = window.scrollY + section.getBoundingClientRect().top
-    const maxScroll = Math.max(0, section.offsetHeight - window.innerHeight)
-    const targetProgress = (idx / transitions) * 0.88
-    window.scrollTo({
-      top: sectionTop + targetProgress * maxScroll,
-      behavior: 'smooth',
-    })
-  }
-
   return (
     <section
       id="services"
-      ref={sectionRef}
-      className="relative z-10 w-full"
-      style={{ height: `${sectionHeightSvH}svh` }}
+      className="relative z-10 mx-auto w-full max-w-[1140px] px-5 py-20 sm:px-8 sm:py-24"
     >
-      <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-center overflow-hidden px-5 pb-6 pt-20 sm:px-8 sm:pb-6 sm:pt-24">
-        <div className="mx-auto w-full max-w-[960px]">
-          <h2 className="mb-3 text-center text-[28px] leading-[1.15] text-[#374459] sm:mb-4 sm:text-[42px]">
+      <div className="mx-auto w-full max-w-[860px]">
+        <ScrollReveal variant="up">
+          <h2 className="mb-14 text-center text-[28px] leading-[1.15] text-[#374459] sm:mb-16 sm:text-[42px]">
             <strong className="nk-font-display font-bold">Things I can help you </strong>
             <span className="nk-font-script mx-1 inline-block text-[34px] font-normal sm:text-[50px]">
               bring to
@@ -246,78 +139,38 @@ export function ServicesSection() {
               life
             </span>
           </h2>
+        </ScrollReveal>
 
-          {/* Interactive deck step pills */}
-          <div className="relative z-30 flex items-center justify-center gap-2" role="tablist" aria-label="Service cards">
-            {SERVICES.map((svc, idx) => {
-              const isActive = idx === activeIdx
-              const isDone = idx <= activeIdx
-              return (
-                <button
-                  key={svc.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-label={`Jump to ${svc.title}`}
-                  onClick={() => jumpToCard(idx)}
-                  className="group flex items-center gap-2 rounded-full border-2 px-3 py-1.5 transition-all duration-300 cursor-pointer"
-                  style={{
-                    backgroundColor: isActive ? svc.bg : 'rgba(255,255,255,0.72)',
-                    borderColor: isActive ? '#222222' : 'rgba(37,37,37,0.16)',
-                    boxShadow: isActive ? '3px 3px 0 #222222' : 'none',
-                    transform: isActive ? `rotate(${idx % 2 === 0 ? -3 : 3}deg) scale(1.06)` : 'none',
-                  }}
-                >
-                  <span
-                    className="h-2.5 w-2.5 rounded-full border border-black/20 transition-transform duration-300 group-hover:scale-125"
-                    style={{
-                      backgroundColor: isDone ? svc.iconBg : 'rgba(37,37,37,0.15)',
-                    }}
-                  />
-                  <span className="nk-font-dm hidden text-[12px] font-bold text-[#222222] sm:inline">
-                    0{idx + 1}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
+        {/* All 4 tilted neo-brutalist cards laid out cleanly one by one */}
+        <div className="flex flex-col gap-12 sm:gap-14">
+          {SERVICES.map((svc, idx) => {
+            const isEven = idx % 2 === 0
+            const photoTilt = isEven ? 3 : -3
+            const cardTilt = isEven ? -2.2 : 2.2
 
-          {/* Pinned wild-tilted card deck — generous vertical buffer for angled corners */}
-          <div className="nk-stack-deck">
-            {SERVICES.map((svc, idx) => {
-              const isEven = idx % 2 === 0
-              const photoTilt = isEven ? 3.2 : -3.2
-              return (
+            return (
+              <ScrollReveal key={svc.id} variant="up" delay={idx * 60}>
                 <div
-                  key={svc.id}
-                  ref={(el) => {
-                    cardRefs.current[idx] = el
-                  }}
-                  className="nk-stack-card"
-                  style={{
-                    backgroundColor: svc.bg,
-                    zIndex: 10 + idx,
-                    transformOrigin: isEven ? '20% 50%' : '80% 50%',
-                    opacity: idx === 0 ? 1 : 0,
-                    transform:
-                      idx === 0
-                        ? `translate3d(0, 0px, 0) scale(1) rotate(${svc.tiltDeg}deg)`
-                        : `translate3d(${isEven ? -300 : 300}px, 110%, 0) rotate(${svc.tiltDeg}deg)`,
-                  }}
+                  className="nk-stack-card-static relative mx-auto w-full"
+                  style={
+                    {
+                      backgroundColor: svc.bg,
+                      '--card-tilt': `${cardTilt}deg`,
+                    } as React.CSSProperties
+                  }
                 >
                   {/* Floating tilted sticker stamp anchored on alternating outer corner */}
                   <div
                     aria-hidden="true"
                     className={`nk-font-display pointer-events-none absolute -top-5 z-20 flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#222222] text-[16px] font-bold text-white shadow-[3px_3px_0_#222222] sm:h-14 sm:w-14 sm:text-[18px] ${
-                      isEven ? '-left-4 sm:-left-5 -rotate-12' : '-right-4 sm:-right-5 rotate-12'
+                      isEven ? '-left-4 -rotate-12 sm:-left-5' : '-right-4 rotate-12 sm:-right-5'
                     }`}
                     style={{ backgroundColor: svc.iconBg }}
                   >
                     0{idx + 1}
                   </div>
 
-                  {/* Subtle dashed diagonal corner accent line inside card */}
-                  <div className="grid h-full w-full grid-cols-1 items-center gap-4 overflow-hidden rounded-[26px] p-5 sm:p-7 md:grid-cols-[1.08fr_0.92fr] md:gap-7 md:p-9">
+                  <div className="grid w-full grid-cols-1 items-center gap-6 overflow-hidden rounded-[26px] p-6 sm:p-8 md:grid-cols-[1.08fr_0.92fr] md:gap-8 md:p-10">
                     <div className="flex flex-col justify-center">
                       <div className="mb-3 flex items-center gap-2.5 sm:mb-4">
                         <div
@@ -338,19 +191,19 @@ export function ServicesSection() {
                         </span>
                       </div>
 
-                      <h3 className="nk-font-display text-[22px] font-bold leading-[1.08] tracking-[-0.025em] text-[#1a1a1a] sm:text-[30px] md:text-[34px]">
+                      <h3 className="nk-font-display text-[24px] font-bold leading-[1.08] tracking-[-0.025em] text-[#1a1a1a] sm:text-[32px] md:text-[34px]">
                         {svc.title}
                       </h3>
 
-                      <p className="nk-font-dm mt-2.5 max-w-[430px] text-[13px] font-medium leading-[1.5] text-[#2c3340] sm:mt-3 sm:text-[15px]">
+                      <p className="nk-font-dm mt-2.5 max-w-[440px] text-[14px] font-medium leading-[1.55] text-[#2c3340] sm:mt-3 sm:text-[15.5px]">
                         {svc.description}
                       </p>
 
-                      <div className="mt-3.5 flex flex-wrap gap-1.5 sm:mt-5 sm:gap-2">
+                      <div className="mt-4 flex flex-wrap gap-1.5 sm:mt-5 sm:gap-2">
                         {svc.tags.map((tag, tagIdx) => (
                           <span
                             key={tag}
-                            className="nk-font-dm rounded-full border-[1.5px] border-[#222222] bg-white/90 px-2.5 py-1 text-[11px] font-semibold leading-none text-[#1a1a1a] shadow-[2px_2px_0_rgba(34,34,34,0.85)] sm:px-3 sm:py-1.5 sm:text-[12px]"
+                            className="nk-font-dm rounded-full border-[1.5px] border-[#222222] bg-white/90 px-2.5 py-1 text-[11.5px] font-semibold leading-none text-[#1a1a1a] shadow-[2px_2px_0_rgba(34,34,34,0.85)] sm:px-3 sm:py-1.5 sm:text-[12px]"
                             style={{
                               transform: `rotate(${tagIdx % 2 === 0 ? -1.5 : 1.5}deg)`,
                             }}
@@ -362,7 +215,7 @@ export function ServicesSection() {
                     </div>
 
                     {/* Polaroid-style counter-tilted framed artwork with washi tape */}
-                    <div className="relative mx-auto w-full max-w-[330px] md:max-w-none">
+                    <div className="relative mx-auto w-full max-w-[340px] md:max-w-none">
                       <div
                         className="nk-stack-photo relative rounded-[18px] border-2 border-[#222222] bg-white p-2 pb-2.5 shadow-[6px_6px_0_rgba(34,34,34,0.92)] sm:p-2.5"
                         style={{ transform: `rotate(${photoTilt}deg)` }}
@@ -374,11 +227,11 @@ export function ServicesSection() {
                             transform: `translateX(-50%) rotate(${isEven ? -5 : 5}deg)`,
                           }}
                         />
-                        <div className="relative h-[155px] w-full overflow-hidden rounded-[12px] border border-[#222222]/15 bg-[#fcf5ea] sm:h-[195px] md:h-[260px]">
+                        <div className="relative h-[180px] w-full overflow-hidden rounded-[12px] border border-[#222222]/15 bg-[#fcf5ea] sm:h-[215px] md:h-[250px]">
                           <img
                             src={svc.previewImage}
                             alt={svc.title}
-                            loading={idx === 0 ? 'eager' : 'lazy'}
+                            loading="lazy"
                             className="h-full w-full object-cover"
                           />
                         </div>
@@ -386,16 +239,9 @@ export function ServicesSection() {
                     </div>
                   </div>
                 </div>
-              )
-            })}
-          </div>
-
-          {/* Subtle scroll hint while more cards remain */}
-          <p className="nk-font-dm relative z-30 mt-[64px] text-center text-[12px] font-semibold tracking-[0.02em] text-[#374459]/80 transition-opacity duration-300 sm:mt-[82px]">
-            {activeIdx < total - 1
-              ? `Scroll to slap the next card on (${activeIdx + 1}/${total})`
-              : 'Full deck stacked — keep scrolling ↓'}
-          </p>
+              </ScrollReveal>
+            )
+          })}
         </div>
       </div>
     </section>
@@ -540,22 +386,30 @@ function ProjectCard({
     return () => window.clearInterval(id)
   }, [paused, hasMultipleImages, project.images.length])
 
-  // Scroll-linked subtle depth scale as subsequent cards stack over this card
+  // Scroll-linked subtle depth scale (rAF-throttled, transform-only — no filter repaints)
   useEffect(() => {
     if (index === total - 1) return
-    const onScroll = () => {
+    let rafId = 0
+    const update = () => {
+      rafId = 0
       const el = articleRef.current
       const inner = scaleRef.current
       if (!el || !inner) return
       const rect = el.getBoundingClientRect()
+      if (rect.bottom < -120 || rect.top > window.innerHeight + 120) return
       const stickyDelta = project.stickyTop - rect.top
       const progress = Math.max(0, Math.min(1, stickyDelta / 600))
       const scale = 1 - progress * 0.04
       inner.style.transform = `rotate(${project.rotateDeg}deg) scale(${scale.toFixed(4)})`
-      inner.style.filter = progress > 0.02 ? `brightness(${(1 - progress * 0.05).toFixed(3)})` : 'none'
+    }
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [index, total, project.rotateDeg, project.stickyTop])
 
   const prev = () => setSlide((s) => (s - 1 + project.images.length) % project.images.length)
@@ -581,32 +435,34 @@ function ProjectCard({
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        <img
-          src={project.frameImage}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          className="pointer-events-none hidden h-full w-full object-fill md:block"
-          style={{ position: 'absolute', inset: 0, borderRadius: 44 }}
-        />
-
-        <div className="relative grid min-h-[450px] grid-cols-1 items-center gap-7 rounded-[36px] p-7 sm:p-10 md:min-h-[490px] md:grid-cols-[1.05fr_0.95fr] md:rounded-[44px] md:bg-transparent md:px-14 md:pb-12 md:pt-20">
-          <div
+        {/* Dynamic complementary card surface + crisp vector paperclip */}
+        <div
+          className="nk-project-card-grid"
+          style={{ backgroundColor: project.bgHex }}
+        >
+          <svg
             aria-hidden="true"
-            className="absolute inset-0 -z-10 rounded-[36px] md:hidden"
-            style={{ backgroundColor: project.bgHex }}
-          />
+            viewBox="0 0 64 96"
+            className="nk-project-clip"
+            fill="none"
+            stroke={project.clipColor ?? project.titleColor}
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M48 28v38a16 16 0 0 1-32 0V20a11 11 0 0 1 22 0v42a6 6 0 0 1-12 0V30" />
+          </svg>
 
           <div className="flex flex-col items-start justify-center">
             <h3
-              className="nk-font-dm text-[28px] font-bold leading-[1.15] sm:text-[38px]"
+              className="nk-font-playfair text-[32px] font-semibold leading-[1.12] tracking-[-0.015em] sm:text-[42px]"
               style={{ color: project.titleColor }}
             >
               {project.title}
               {project.subtitle && (
                 <>
                   {' '}
-                  <span className="font-semibold">{project.subtitle}</span>
+                  <span className="font-medium italic opacity-90">{project.subtitle}</span>
                 </>
               )}
             </h3>
@@ -852,28 +708,27 @@ export function WallOfNiceWords() {
       <div className="nk-corkboard relative px-6 py-14 sm:px-12 sm:py-16 lg:px-16">
         <ScrollReveal variant="pop">
           <div
-            className="nk-sticky-note relative z-10 mb-10 inline-block max-w-[320px] bg-[#fbfaf5] px-6 pb-5 pt-7"
-            style={{ transform: 'rotate(-5deg)' }}
+            className="nk-sticky-note relative z-10 mb-10 inline-block max-w-[330px] bg-[#fbfaf5] px-6 pb-5 pt-7"
+            style={{ transform: 'rotate(-4deg)' }}
           >
             <span className="nk-pin" style={{ background: PIN_BG.red }} aria-hidden="true" />
             <h2 className="nk-font-display text-[22px] font-bold leading-[1.05] tracking-[-0.02em] text-[#1f2a1e]">
               The wall of nice words
             </h2>
             <p className="nk-font-dm mt-2 text-[13px] leading-[1.4] text-[#4e5c4d]">
-              Little notes of appreciation from my lovely clients.
+              Short notes from people who&apos;ve built and worked with Vishal.
             </p>
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 items-start gap-9 md:grid-cols-2 lg:grid-cols-3 lg:gap-11">
+        <div className="mx-auto grid max-w-[920px] grid-cols-1 items-start gap-9 md:grid-cols-2 lg:gap-12">
           {TESTIMONIALS.map((note, idx) => (
             <ScrollReveal key={note.id} variant="pop" delay={idx * 75}>
               <div
-                className="nk-sticky-note relative flex flex-col justify-between px-5 pb-5 pt-9 text-[#1d1b16]"
+                className="nk-sticky-note relative flex min-h-[215px] flex-col justify-between px-6 pb-5 pt-8 text-[#1d1b16]"
                 style={{
                   backgroundColor: note.color,
                   transform: `rotate(${note.rotateDeg}deg) translateY(${note.offsetY}px)`,
-                  minHeight: note.shape === 'tall' ? 310 : 280,
                 }}
               >
                 <span
@@ -881,14 +736,24 @@ export function WallOfNiceWords() {
                   style={{ background: PIN_BG[note.pinColor] }}
                   aria-hidden="true"
                 />
-                <blockquote className="nk-font-dm whitespace-pre-line text-[14px] leading-[1.48] text-[#1d1b16]">
+                <blockquote className="nk-font-hand text-[25px] font-semibold leading-[1.24] text-[#1b1a17] sm:text-[28px]">
                   {note.quote}
                 </blockquote>
-                <div className="mt-6">
-                  <div className="text-[13px] font-bold leading-[1.2] text-[#1d1b16]">
-                    {note.name}
+                <div className="mt-5 flex items-center justify-between gap-2 border-t border-black/12 pt-3">
+                  <div>
+                    <div className="nk-font-display text-[14px] font-bold leading-[1.2] text-[#1d1b16]">
+                      {note.name}
+                    </div>
+                    <div className="nk-font-dm mt-0.5 text-[11.5px] font-medium text-[#3b433b]">
+                      {note.role}
+                    </div>
                   </div>
-                  <div className="mt-0.5 text-[12px] text-[#4e5c4d]">{note.role}</div>
+                  <span
+                    aria-hidden="true"
+                    className="rounded-full border border-black/12 bg-white/55 px-2.5 py-0.5 text-[11px] font-semibold text-[#1d1b16]"
+                  >
+                    ★ 5.0
+                  </span>
                 </div>
               </div>
             </ScrollReveal>

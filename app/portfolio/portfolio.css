@@ -100,6 +100,9 @@ body:has(.nk-root) {
 .nk-font-dm {
   font-family: 'DM Sans', system-ui, sans-serif;
 }
+.nk-font-hand {
+  font-family: 'Caveat', cursive;
+}
 
 /* Floating Navbar */
 .nk-nav-wrap {
@@ -119,8 +122,7 @@ body:has(.nk-root) {
   width: 100%;
   max-width: 1141px;
   min-height: 54px;
-  background: rgba(252, 245, 234, 0.96);
-  backdrop-filter: blur(10px);
+  background: rgba(252, 245, 234, 0.98);
   border: 1px solid #222222;
   border-radius: 35px;
   padding: 6px 8px 6px 24px;
@@ -333,14 +335,24 @@ body:has(.nk-root) {
   pointer-events: none;
 }
 
-/* Sparkle dust */
+/* Shining 4-point golden twinkling stars */
 .nk-dust {
   position: absolute;
-  font-style: normal;
-  color: #efaf52;
-  animation: nk-twinkle 4.5s ease-in-out infinite;
+  display: block;
+  color: #ee9e24;
+  animation: nk-twinkle 3.2s ease-in-out infinite;
   pointer-events: none;
-  z-index: 1;
+  z-index: 18;
+  will-change: transform, opacity;
+}
+
+.nk-dust::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 204, 72, 0.42) 0%, rgba(255, 204, 72, 0) 70%);
+  pointer-events: none;
 }
 
 /* Turntable player */
@@ -403,6 +415,97 @@ body:has(.nk-root) {
   height: 10px;
 }
 
+/* Reference-matched Hero Stage: pinned grid + blue mist + gold frame over rising blue ribbon */
+.nk-hero-stage {
+  position: relative;
+  min-height: 150svh;
+  background-color: var(--nk-paper);
+  background-image: linear-gradient(var(--nk-gold-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--nk-gold-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@media (min-width: 1024px) {
+  .nk-hero-stage {
+    min-height: 196svh;
+  }
+}
+
+.nk-hero-sticky-layer {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  z-index: 1;
+}
+
+.nk-hero-fade-group {
+  position: absolute;
+  inset: 0;
+  padding-top: 96px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: opacity, transform;
+}
+
+.nk-hero-frame-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-top: -100svh;
+  z-index: 30;
+  pointer-events: none;
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .nk-hero-frame-sticky {
+    display: block;
+  }
+}
+
+.nk-ribbon-sweeper {
+  position: relative;
+  z-index: 20;
+  margin-top: -92px;
+}
+
+/* Pure GPU opacity blue atmospheric mist as the Hero fades behind the rising ribbon */
+.nk-hero-mist {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  background: linear-gradient(
+      180deg,
+      rgba(224, 240, 255, 0.52) 0%,
+      rgba(162, 209, 255, 0.68) 52%,
+      rgba(89, 165, 252, 0.78) 88%,
+      rgba(11, 126, 253, 0.55) 100%
+    ),
+    radial-gradient(120% 70% at 50% 95%, rgba(196, 226, 255, 0.6) 0%, rgba(196, 226, 255, 0) 68%);
+}
+
+.nk-curtain-body {
+  position: relative;
+  z-index: 25;
+  background-color: var(--nk-paper);
+}
+
+.nk-curtain-body::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 160px;
+  background: linear-gradient(transparent, var(--nk-paper) 96%);
+  pointer-events: none;
+}
+
 /* Ticker Ribbon */
 .nk-ticker-band {
   width: 100%;
@@ -421,16 +524,17 @@ body:has(.nk-root) {
   overflow: hidden;
 }
 
+/* Calm, readable normal marquee speed */
 .nk-ticker-track {
   display: flex;
   width: max-content;
   align-items: center;
   gap: 36px;
-  animation: nk-marquee 26s linear infinite;
+  animation: nk-marquee 65s linear infinite;
 }
 
 .nk-ticker-ribbon:hover .nk-ticker-track {
-  animation-duration: 60s;
+  animation-duration: 110s;
 }
 
 .nk-ticker-text {
@@ -526,7 +630,7 @@ body:has(.nk-root) {
   border-radius: 28px;
   border: 2.5px solid #222222;
   box-shadow: 10px 10px 0px 0px #222222, 0 26px 50px -18px rgba(47, 58, 95, 0.28);
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
   overflow: visible;
   backface-visibility: hidden;
   transition: box-shadow 0.25s ease;
@@ -548,6 +652,23 @@ body:has(.nk-root) {
 
 .nk-stack-photo {
   transition: transform 0.35s cubic-bezier(0.2, 1.35, 0.38, 1);
+}
+
+.nk-stack-card-static {
+  border-radius: 28px;
+  border: 2.5px solid #222222;
+  box-shadow: 10px 10px 0px 0px #222222, 0 22px 44px -18px rgba(47, 58, 95, 0.24);
+  transform: rotate(var(--card-tilt, 0deg));
+  transition: transform 0.32s cubic-bezier(0.2, 1.35, 0.38, 1), box-shadow 0.25s ease;
+}
+
+.nk-stack-card-static:hover {
+  transform: rotate(0deg) translateY(-5px);
+  box-shadow: 12px 14px 0px 0px #222222, 0 28px 50px -16px rgba(47, 58, 95, 0.28);
+}
+
+.nk-stack-card-static:hover .nk-stack-photo {
+  transform: rotate(0deg) scale(1.035) !important;
 }
 
 .nk-stack-card:hover .nk-stack-photo {
@@ -594,27 +715,42 @@ body:has(.nk-root) {
   animation: nk-spin 16s linear infinite;
 }
 
-/* Corkboard sticky note glass sheen */
+/* Corkboard sticky note glass sheen + subtle handcrafted lift */
 .nk-sticky-note {
   background-image: linear-gradient(
-      rgba(255, 255, 255, 0.5) 0%,
-      rgba(255, 255, 255, 0.16) 34%,
-      rgba(255, 255, 255, 0) 62%
+      rgba(255, 255, 255, 0.52) 0%,
+      rgba(255, 255, 255, 0.14) 36%,
+      rgba(255, 255, 255, 0) 64%
     ),
     radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 55%),
-    linear-gradient(0deg, rgba(0, 0, 0, 0.035) 0%, rgba(0, 0, 0, 0) 40%);
+    linear-gradient(0deg, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0) 40%);
   background-size: 100% 100%;
-  border-radius: 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.4),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.04), 0 1px 2px rgba(24, 22, 40, 0.06),
-    0 8px 18px -6px rgba(24, 22, 40, 0.16), 0 26px 44px -18px rgba(24, 22, 40, 0.24);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  border: 1.5px solid rgba(34, 34, 34, 0.18);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    4px 5px 0 rgba(34, 34, 34, 0.12),
+    0 14px 26px -12px rgba(24, 22, 40, 0.22);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.nk-sticky-note::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(0, 0, 0, 0.08) 100%);
+  border-top-left-radius: 10px;
+  border-bottom-right-radius: 12px;
+  pointer-events: none;
 }
 
 .nk-sticky-note:hover {
-  transform: rotate(0deg) translateY(-6px) scale(1.02) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.45),
-    0 18px 34px -8px rgba(24, 22, 40, 0.2), 0 34px 56px -18px rgba(24, 22, 40, 0.26);
+  transform: rotate(0deg) translateY(-6px) scale(1.025) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    6px 8px 0 rgba(34, 34, 34, 0.16),
+    0 22px 36px -12px rgba(24, 22, 40, 0.26);
   z-index: 20;
 }
 
@@ -824,10 +960,47 @@ body:has(.nk-root) {
 }
 
 .nk-footer-bar {
-  background: rgba(197, 206, 88, 0.94);
+  background: rgba(197, 206, 88, 0.96);
   border: 1.6px solid rgba(74, 59, 51, 0.16);
   border-radius: 20px;
-  backdrop-filter: blur(6px);
+}
+
+/* Project card surface (dynamic complementary colors + crisp vector paperclip) */
+.nk-project-card-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 28px;
+  min-height: 450px;
+  border-radius: 36px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  padding: 28px;
+  box-shadow: 0 24px 48px -18px rgba(24, 22, 40, 0.28);
+}
+
+.nk-project-clip {
+  position: absolute;
+  top: -38px;
+  left: 36px;
+  width: 54px;
+  height: 82px;
+  transform: rotate(-22deg);
+  pointer-events: none;
+  display: none;
+  z-index: 4;
+}
+
+@media (min-width: 768px) {
+  .nk-project-card-grid {
+    grid-template-columns: 1.02fr 0.98fr;
+    min-height: 470px;
+    border-radius: 44px;
+    padding: 56px;
+  }
+  .nk-project-clip {
+    display: block;
+  }
 }
 
 /* Carousel auto track inside project cards */
@@ -914,12 +1087,12 @@ body:has(.nk-root) {
 @keyframes nk-twinkle {
   0%,
   100% {
-    opacity: 0.9;
-    transform: translateY(0) scale(1);
+    opacity: 0.96;
+    transform: translateY(0) scale(1.12);
   }
   50% {
-    opacity: 0.22;
-    transform: translateY(-14px) scale(0.75);
+    opacity: 0.24;
+    transform: translateY(-6px) scale(0.62);
   }
 }
 
@@ -1016,20 +1189,8 @@ body:has(.nk-root) {
   .nk-parallax-clock,
   .nk-parallax-frame,
   .nk-parallax-player {
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .nk-parallax-center {
-    transform: translate3d(calc(var(--cx, 0) * -14px), calc(var(--cy, 0) * -10px), 0);
-  }
-  .nk-parallax-clock {
-    transform: translate3d(calc(var(--cx, 0) * 38px), calc(var(--cy, 0) * 26px), 0);
-  }
-  .nk-parallax-player {
-    transform: translate3d(calc(var(--cx, 0) * 18px), calc(var(--cy, 0) * 12px), 0);
-  }
-  .nk-parallax-frame {
-    transform: perspective(900px) translate3d(calc(var(--cx, 0) * 28px), calc(var(--cy, 0) * 18px), 0)
-      rotateY(calc(var(--cx, 0) * 15deg)) rotateX(calc(var(--cy, 0) * -11deg));
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
   }
 }
 
@@ -1211,6 +1372,81 @@ body:has(.nk-root) {
     opacity: 0;
     transform: translate3d(calc(var(--dx) * 1vw), calc(var(--dy) * 1vh), 0) rotate(var(--r));
   }
+}
+
+/* Portfolio initial loading screen (pure GPU transform/opacity, zero blur filters) */
+.nk-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--nk-paper);
+  background-image: linear-gradient(var(--nk-gold-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--nk-gold-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  transition: transform 0.64s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.45s ease 0.16s;
+  will-change: transform, opacity;
+}
+
+.nk-loader.is-leaving {
+  transform: translate3d(0, -100%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nk-loader-orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2.5px dashed #0b7efd;
+  opacity: 0.72;
+  animation: nk-spin 9s linear infinite;
+}
+
+.nk-loader-avatar-wrap {
+  animation: nk-loader-bob 1.5s ease-in-out infinite alternate;
+}
+
+.nk-loader-bar-fill {
+  background: linear-gradient(90deg, #0b7efd 0%, #f9ab3b 65%, #b3446c 100%);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nk-loader-sparkle {
+  position: absolute;
+  font-size: 20px;
+  color: #efaf52;
+  pointer-events: none;
+  animation: nk-twinkle 2.6s ease-in-out infinite;
+}
+
+.nk-loader-msg {
+  animation: nk-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nk-loader-bob {
+  from {
+    transform: translateY(0) rotate(-4deg);
+  }
+  to {
+    transform: translateY(-7px) rotate(4deg);
+  }
+}
+
+/* Pause heavy offscreen CSS animations cleanly */
+[data-inview='false'] .nk-ticker-track,
+[data-inview='false'] .nk-dust,
+[data-inview='false'] .nk-frame-hang,
+[data-inview='false'] .nk-sticker,
+[data-inview='false'] .nk-player .deckart,
+[data-inview='false'] .nk-player .spin,
+[data-inview='false'] .nk-player .note,
+[data-inview='false'] .nk-polaroid-sway,
+[data-inview='false'] .nk-mf-petal,
+[data-inview='false'] .nk-float-slow {
+  animation-play-state: paused !important;
 }
 
 /* Mobile adjustments */

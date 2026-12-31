@@ -44,6 +44,7 @@ export interface ProjectItem {
   tagBorder: string
   btnBg: string
   btnText: string
+  clipColor?: string
   rotateDeg: number
   stickyTop: number
   images: string[]
@@ -107,7 +108,7 @@ export interface SocialLink {
 }
 
 export const PORTFOLIO_ASSETS = {
-  favicon: '/portfolio/images/rifm9uBEhacaYWYcmaLGTyEe9m4.png',
+  favicon: '/portfolio/images/zynito-logo-avatar.png',
   logo: '/portfolio/images/zynito-logo-avatar.png',
   heroPortrait: '/portfolio/images/zynito-hero-naruto-sage.png',
   albumCover: '/portfolio/images/NikNGRudpRSoJLJdPzCPZEbxqyQ.jpeg',
@@ -123,11 +124,10 @@ export const PORTFOLIO_ASSETS = {
 }
 
 export const EXTERNAL_LINKS = {
-  enquiryForm:
-    'https://docs.google.com/forms/d/e/1FAIpQLScDrW60sgG_JvdRNovtlfL04x2NWh99Z-P5pYDjlWdgtAB4XQ/viewform?usp=sharing&ouid=117941256079261899740',
+  enquiryForm: 'mailto:vishalni2004@gmail.com?subject=Project%20Enquiry',
   githubProfile: 'https://github.com/MrSanito',
-  behanceProfile: 'https://www.behance.net/nikcode',
-  email: 'designik111@gmail.com',
+  linkedinProfile: 'https://www.linkedin.com/in/vishal-nishad-03a690229/',
+  email: 'vishalni2004@gmail.com',
 }
 
 export const GREETINGS: Greeting[] = [
@@ -172,22 +172,26 @@ export const HERO_STICKERS: StickerItem[] = [
 ]
 
 export const HERO_SPARKLES = [
-  { left: '8%', top: '13%', delay: '0s', size: 16 },
-  { left: '29%', top: '26%', delay: '1.1s', size: 13 },
-  { left: '53%', top: '22%', delay: '2.3s', size: 12 },
-  { left: '79%', top: '18%', delay: '0.7s', size: 14 },
-  { left: '75%', top: '43%', delay: '1.8s', size: 11 },
-  { left: '25%', top: '55%', delay: '2.9s', size: 13 },
-  { left: '4%', top: '41%', delay: '1.4s', size: 11 },
-  { left: '64%', top: '84%', delay: '0.4s', size: 14 },
-  { left: '89%', top: '79%', delay: '2.1s', size: 12 },
-  { left: '15%', top: '95%', delay: '1.6s', size: 12 },
-  { left: '51%', top: '50%', delay: '3.2s', size: 10 },
-  { left: '85%', top: '5%', delay: '0.9s', size: 12 },
-  { left: '19%', top: '78%', delay: '2.5s', size: 10 },
-  { left: '37%', top: '89%', delay: '1.3s', size: 11 },
-  { left: '68%', top: '65%', delay: '2.8s', size: 11 },
-  { left: '95%', top: '34%', delay: '0.2s', size: 13 },
+  { left: '5%', top: '34%', delay: '0s', size: 17, dur: '2.9s' },
+  { left: '12%', top: '14%', delay: '-1.1s', size: 14, dur: '3.6s' },
+  { left: '20%', top: '76%', delay: '-2.2s', size: 15, dur: '3.1s' },
+  { left: '26%', top: '53%', delay: '-0.5s', size: 18, dur: '2.7s' },
+  { left: '30%', top: '28%', delay: '-1.7s', size: 16, dur: '3.4s' },
+  { left: '37%', top: '89%', delay: '-2.6s', size: 14, dur: '3.8s' },
+  { left: '44%', top: '67%', delay: '-0.9s', size: 19, dur: '2.8s' },
+  { left: '51%', top: '47%', delay: '-1.4s', size: 17, dur: '3.2s' },
+  { left: '55%', top: '22%', delay: '-2.1s', size: 18, dur: '2.6s' },
+  { left: '61%', top: '11%', delay: '-0.3s', size: 13, dur: '3.5s' },
+  { left: '65%', top: '82%', delay: '-1.9s', size: 16, dur: '3.0s' },
+  { left: '69%', top: '61%', delay: '-2.8s', size: 14, dur: '3.7s' },
+  { left: '76%', top: '42%', delay: '-0.7s', size: 17, dur: '2.9s' },
+  { left: '80%', top: '17%', delay: '-1.5s', size: 19, dur: '2.7s' },
+  { left: '86%', top: '7%', delay: '-2.3s', size: 15, dur: '3.4s' },
+  { left: '89%', top: '79%', delay: '-1.0s', size: 16, dur: '3.1s' },
+  { left: '95%', top: '33%', delay: '-0.2s', size: 18, dur: '2.8s' },
+  { left: '16%', top: '94%', delay: '-1.6s', size: 15, dur: '3.3s' },
+  { left: '42%', top: '19%', delay: '-2.5s', size: 13, dur: '3.9s' },
+  { left: '73%', top: '91%', delay: '-0.8s', size: 14, dur: '3.5s' },
 ]
 
 export const SERVICES: ServiceItem[] = [
@@ -261,19 +265,20 @@ export const SERVICES: ServiceItem[] = [
 export const PROJECTS: ProjectItem[] = [
   {
     id: 'quiz-master-turbo',
-    title: 'QUIZ MASTER TURBO',
+    title: 'QuizMasterTurbo',
     tags: ['Next.js', 'TypeScript', 'PostgreSQL', 'WebSockets'],
     description:
       'A real-time comprehensive quiz platform with live analytics, leaderboards, dashboard, and multiplayer support built for high scalability.',
     href: 'https://quizmaster.zynito.in',
     displayUrl: 'quizmaster.zynito.in',
     frameImage: '/portfolio/images/WzyCvyi22Pnha32zVgN3AodWxzc.png',
-    bgHex: '#00605e',
-    titleColor: '#ffffff',
-    textColor: 'rgba(255, 255, 255, 0.92)',
-    tagBorder: 'rgba(255, 255, 255, 0.8)',
-    btnBg: '#ffffff',
-    btnText: '#00605e',
+    bgHex: '#f5dc6e',
+    titleColor: '#26185c',
+    textColor: 'rgba(38, 24, 92, 0.88)',
+    tagBorder: 'rgba(38, 24, 92, 0.45)',
+    btnBg: '#26185c',
+    btnText: '#f5dc6e',
+    clipColor: '#5b3fd6',
     rotateDeg: -1,
     stickyTop: 112,
     images: ['/quizmaster.png'],
@@ -281,7 +286,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'vishal-tools-enterprise',
-    title: 'VISHAL TOOLS',
+    title: 'Vishal Tools',
     subtitle: 'Enterprise',
     tags: ['Next.js', 'React', 'Tailwind CSS'],
     description:
@@ -289,12 +294,13 @@ export const PROJECTS: ProjectItem[] = [
     href: 'https://www.vishaltoolsententerprise.in/',
     displayUrl: 'vishaltoolsententerprise.in',
     frameImage: '/portfolio/images/cmB1u0wziOCyz1swoUMa7KdUVfo.png',
-    bgHex: '#f5d481',
-    titleColor: '#261c1c',
-    textColor: '#261c1c',
-    tagBorder: 'rgba(38, 28, 28, 0.72)',
-    btnBg: '#261c1c',
-    btnText: '#f5d481',
+    bgHex: '#172836',
+    titleColor: '#ffefe0',
+    textColor: 'rgba(255, 239, 224, 0.88)',
+    tagBorder: 'rgba(255, 198, 150, 0.45)',
+    btnBg: '#f26b21',
+    btnText: '#ffffff',
+    clipColor: '#f26b21',
     rotateDeg: 1,
     stickyTop: 132,
     images: ['/project-vte.png'],
@@ -309,12 +315,13 @@ export const PROJECTS: ProjectItem[] = [
     href: 'https://hirevotech.com/',
     displayUrl: 'hirevotech.com',
     frameImage: '/portfolio/images/nExgheztt3lME91RhodLLgdOSs.png',
-    bgHex: '#f27161',
-    titleColor: '#ddf99c',
-    textColor: 'rgba(255, 255, 255, 0.96)',
-    tagBorder: 'rgba(221, 249, 156, 0.85)',
-    btnBg: '#ddf99c',
-    btnText: '#f27161',
+    bgHex: '#f68b6c',
+    titleColor: '#1d2050',
+    textColor: 'rgba(29, 32, 80, 0.9)',
+    tagBorder: 'rgba(29, 32, 80, 0.4)',
+    btnBg: '#1d2050',
+    btnText: '#fff4ef',
+    clipColor: '#3a48c7',
     rotateDeg: -2,
     stickyTop: 152,
     images: ['/hirevotech.png'],
@@ -322,19 +329,20 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'coming-soon',
-    title: 'Coming Soon ~',
+    title: 'Coming Soon',
     subtitle: 'Next Build',
     tags: ['In the Works', 'Backend', 'Applied AI'],
     description:
       'Something new is quietly cooking behind the scenes — real-time systems, sharper product experiences, and fresh experiments dropping soon.',
     ctaLabel: 'COMING SOON',
     frameImage: '/portfolio/images/hPSdKN35h1joHoW9jwzit7rJCA.png',
-    bgHex: '#7b0000',
+    bgHex: '#6c0a12',
     titleColor: '#ffefd4',
-    textColor: 'rgba(255, 239, 212, 0.94)',
-    tagBorder: 'rgba(255, 239, 212, 0.8)',
+    textColor: 'rgba(255, 239, 212, 0.92)',
+    tagBorder: 'rgba(255, 239, 212, 0.55)',
     btnBg: '#ffefd4',
-    btnText: '#7b0000',
+    btnText: '#6c0a12',
+    clipColor: '#f5c87b',
     rotateDeg: 3,
     stickyTop: 172,
     images: ['/portfolio/images/project-coming-soon.jpg'],
@@ -344,76 +352,52 @@ export const PROJECTS: ProjectItem[] = [
 
 export const TESTIMONIALS: TestimonialNote[] = [
   {
-    id: 'vijay',
-    name: 'Vijay Alluri',
-    role: 'Founder @ chaat and bites',
+    id: 'hirevotech',
+    name: 'HireVoTech',
+    role: 'Team @ HireVoTech',
     quote:
-      '“We’re completely new to the food truck journey, but Nikita helped turn our ideas from a blank page into something truly exciting ✨ From branding, logo and menu design to truck design and publicity concepts, she supported us through every step with so much patience and creativity. She was always quick to respond, open to ideas, and made the whole process smooth and enjoyable. We genuinely loved working with her and would be happy to continue working together in the future. Highly recommend Nikita to anyone looking for creative and reliable design support. Wishing her all the very best ❤️”',
+      'Vishal turned our idea into a fast, sharp site way quicker than we expected. Super easy to work with and always nailed the details.',
     color: 'rgb(191, 240, 217)',
     pinColor: 'red',
-    shape: 'tall',
-    rotateDeg: -3,
-    offsetY: 16,
+    shape: 'wide',
+    rotateDeg: -2.6,
+    offsetY: 8,
   },
   {
-    id: 'ajith',
-    name: 'Ajith Kumar',
-    role: 'Founder @ DotTut',
+    id: 'flipconcept',
+    name: 'FlipConcept India',
+    role: 'Client @ FlipConcept India',
     quote:
-      '“I had the pleasure of working with Nikita on my recent project, and her design work exceeded every expectation. From the very beginning, she showed a strong understanding of the vision and transformed it into designs that were not only visually stunning but also highly functional. Her attention to detail, creative approach, and ability to blend aesthetics with practicality made the entire process seamless. Communication was always clear and professional, and she was receptive to feedback while also bringing her own fresh ideas to the table. The final deliverables were delivered on time, polished to perfection, and reflected a deep commitment to quality. I would gladly work with her again and recommend her to anyone looking for exceptional design work. Thank you, Nikita, for making this project such a success!”',
+      'Clean work, quick replies, and zero headaches. Vishal really understood what we needed and delivered right on time.',
     color: 'rgb(250, 225, 112)',
     pinColor: 'blue',
     shape: 'wide',
-    rotateDeg: -2.2,
-    offsetY: -18,
-  },
-  {
-    id: 'vikky',
-    name: 'Vikky Grover',
-    role: 'Web Developer',
-    quote:
-      '“I had the pleasure of working with Nikita on a recent design project, and I couldn’t be happier with the results. She brought a perfect blend of creativity, attention to detail, and professionalism. Nikita is Super creative, easy to work with, and quick to get the vision right. If you’re looking for someone who can deliver quality work with creativity and dedication, I wholeheartedly recommend Nikita. She’s a true asset to any project or team.”',
-    color: 'rgb(255, 239, 176)',
-    pinColor: 'yellow',
-    shape: 'tall',
-    rotateDeg: 0.4,
-    offsetY: 12,
-  },
-  {
-    id: 'ankita',
-    name: 'Ankita Mishra',
-    role: 'Founder @ Wagging Tip',
-    quote:
-      '“I had the pleasure of collaborating with Nikita, a talented Web & Brand Designer, on a branding and merchandise design project. From conceptualising the logo to crafting engaging T-shirt designs, she brought creativity, clarity, and professionalism to every stage of the work. What stood out to me most was her ability to quickly understand the vision, translate it into meaningful visuals, and iteratively improve designs based on feedback. Nikita is a joy to work with, and I’m grateful for her contribution. I would happily work with her again and highly recommend her.”',
-    color: 'rgb(190, 227, 255)',
-    pinColor: 'red',
-    shape: 'wide',
-    rotateDeg: -1.8,
-    offsetY: 10,
-  },
-  {
-    id: 'pranjali',
-    name: 'Pranjali Ahire',
-    role: 'Product Manager',
-    quote:
-      '“Nikita is great designer and i have worked with her the way she understands the project is amazing and she is very helpful as well. my review is very late but yes none the less best person as designer i met is her. Truly inspiring”',
-    color: 'rgb(255, 194, 176)',
-    pinColor: 'blue',
-    shape: 'tall',
-    rotateDeg: -2.5,
+    rotateDeg: 2.2,
     offsetY: -10,
   },
   {
-    id: 'neha',
-    name: 'Neha Patidar',
-    role: 'Professor',
+    id: 'professor',
+    name: 'Professor',
+    role: 'Faculty Mentor',
     quote:
-      '“She is very creative and always tries to bring innovative ideas to the table. Her work and dedication are commendable, seeing more work together.”',
-    color: 'rgb(217, 204, 255)',
+      'Vishal doesn’t just finish tasks — he figures out how things actually work under the hood. Always curious and consistent.',
+    color: 'rgb(190, 227, 255)',
     pinColor: 'yellow',
     shape: 'tall',
-    rotateDeg: 2.2,
-    offsetY: -8,
+    rotateDeg: 1.8,
+    offsetY: 6,
+  },
+  {
+    id: 'nikhil',
+    name: 'Nikhil',
+    role: 'Web Developer',
+    quote:
+      'Building alongside Vishal is effortless. Strong backend brain, clean code, and he genuinely ships things that don’t break.',
+    color: 'rgb(255, 194, 176)',
+    pinColor: 'red',
+    shape: 'tall',
+    rotateDeg: -2.2,
+    offsetY: -6,
   },
 ]
 
@@ -499,14 +483,6 @@ export const SHELVES: ShelfItem[][] = [
       type: 'book',
       image: '/portfolio/images/ugCtzafnWu7nwoGuPhLNMgqxdG8.jpg',
       alt: 'The Magic of Thinking Big',
-    },
-    {
-      id: 'd2',
-      type: 'decor',
-      image: '/portfolio/images/x0vOazRChZvodTdGmkdiN8vDq20.png',
-      alt: 'Cow-print framed photo',
-      width: 110,
-      offsetY: 2,
     },
   ],
   [
@@ -774,9 +750,7 @@ export const POLAROID_ROW_2: PolaroidPhoto[] = [
 ]
 
 export const SOCIAL_LINKS: SocialLink[] = [
-  { label: 'Instagram', href: 'https://www.instagram.com/talesofdesigner.nikita/' },
-  { label: 'Behance', href: 'https://www.behance.net/nikcode' },
-  { label: 'YouTube', href: 'https://youtube.com/@talesofdesigner.nikita?si=iqeXt8WrqRPpmH0W' },
-  { label: 'Pinterest', href: 'https://pin.it/mfruQxPdX' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nikita-bairagi-designer/' },
+  { label: 'GitHub', href: 'https://github.com/MrSanito' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/vishal-nishad-03a690229/' },
+  { label: 'Email', href: 'mailto:vishalni2004@gmail.com' },
 ]

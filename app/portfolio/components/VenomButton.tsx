@@ -45,35 +45,47 @@ export function VenomButton({
 
     let width = 360
     let height = 160
+    let btnW = 248
+    let btnH = 58
     const dpr = Math.min(2, window.devicePixelRatio || 1)
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect()
       width = Math.max(260, Math.round(rect.width))
       height = Math.max(120, Math.round(rect.height))
+      const br = btn.getBoundingClientRect()
+      btnW = br.width || 248
+      btnH = br.height || 58
       for (const c of [back, front]) {
         c.width = width * dpr
         c.height = height * dpr
         const ctx = c.getContext('2d')
         ctx?.setTransform(dpr, 0, 0, dpr, 0, 0)
       }
+      scheduleDraw()
     }
 
     const pointer = { x: width / 2, y: height / 2, active: false }
     const pull = { x: 0, y: 0, vx: 0, vy: 0 }
     let hover = 0
     let raf = 0
-    let visible = true
+    let visible = false
+
+    const scheduleDraw = () => {
+      if (visible && raf === 0) raf = requestAnimationFrame(draw)
+    }
 
     const onMove = (e: PointerEvent) => {
       const r = wrap.getBoundingClientRect()
       pointer.x = e.clientX - r.left
       pointer.y = e.clientY - r.top
       pointer.active = true
+      scheduleDraw()
     }
 
     const onLeave = () => {
       pointer.active = false
+      scheduleDraw()
     }
 
     const roundPill = (
@@ -94,13 +106,10 @@ export function VenomButton({
     }
 
     const draw = (t: number) => {
-      if (!visible) {
-        raf = 0
-        return
-      }
-      const btnRect = btn.getBoundingClientRect()
-      const pw = btnRect.width || 248
-      const ph = btnRect.height || 58
+      raf = 0
+      if (!visible) return
+      const pw = btnW
+      const ph = btnH
       const cx0 = width / 2
       const cy0 = height / 2
 
@@ -235,22 +244,32 @@ export function VenomButton({
       fCtx.stroke()
       fCtx.restore()
 
-      raf = requestAnimationFrame(draw)
+      // Only keep looping while hovered or settling (saves continuous dual-canvas redraws when idle)
+      const isSettled =
+        !pointer.active &&
+        hover < 0.005 &&
+        Math.abs(pull.x) < 0.05 &&
+        Math.abs(pull.y) < 0.05 &&
+        Math.abs(pull.vx) < 0.05 &&
+        Math.abs(pull.vy) < 0.05
+      if (!isSettled) {
+        raf = requestAnimationFrame(draw)
+      }
     }
 
     const io = new IntersectionObserver((entries) => {
       visible = entries.some((e) => e.isIntersecting)
-      if (visible && raf === 0) raf = requestAnimationFrame(draw)
+      if (visible) scheduleDraw()
     })
     io.observe(wrap)
 
     const ro = new ResizeObserver(resize)
     ro.observe(wrap)
+    ro.observe(btn)
 
     wrap.addEventListener('pointermove', onMove)
     wrap.addEventListener('pointerleave', onLeave)
     resize()
-    raf = requestAnimationFrame(draw)
 
     return () => {
       if (raf) cancelAnimationFrame(raf)

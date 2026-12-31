@@ -5,7 +5,7 @@ import { PORTFOLIO_ASSETS } from '../data'
 
 const SECTION_TIPS: { id: string; text: string }[] = [
   { id: 'top', text: "Hi! I'm Chiku 🌻" },
-  { id: 'services', text: 'Scroll to stack each card ✨' },
+  { id: 'services', text: 'Hover any card to peek ✨' },
   { id: 'about', text: 'He loves building things!' },
   { id: 'work', text: 'Scroll to stack the folders!' },
   { id: 'faq', text: 'Tap a row to read more →' },
@@ -523,7 +523,9 @@ export function ChikuBird() {
     }
 
     let lastSection = 'top'
-    const onScroll = () => {
+    let scrollRaf = 0
+    const checkSection = () => {
+      scrollRaf = 0
       const mid = window.innerHeight * 0.45
       for (let i = SECTION_TIPS.length - 1; i >= 0; i--) {
         const el = document.getElementById(SECTION_TIPS[i].id)
@@ -537,6 +539,9 @@ export function ChikuBird() {
           break
         }
       }
+    }
+    const onScroll = () => {
+      if (!scrollRaf) scrollRaf = window.requestAnimationFrame(checkSection)
     }
 
     let raf = 0
@@ -876,6 +881,7 @@ export function ChikuBird() {
     return () => {
       window.clearTimeout(introTimer)
       if (bubbleTimer) window.clearTimeout(bubbleTimer)
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf)
       if (raf) cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onPointerDown)
@@ -902,8 +908,12 @@ export function ChikuBird() {
         </div>
       )}
       <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-1 left-1/2 h-2.5 w-14 -translate-x-1/2 rounded-full bg-[#4a3b33]/15"
+      />
+      <div
         ref={rigRef}
-        className="relative drop-shadow-[0_8px_12px_rgba(74,59,51,0.2)]"
+        className="relative"
         style={{
           width: SPRITE_SIZE,
           height: SPRITE_SIZE,

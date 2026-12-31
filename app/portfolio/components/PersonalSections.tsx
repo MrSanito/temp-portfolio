@@ -269,8 +269,8 @@ export function CuriousSection() {
   useEffect(() => {
     const el = mapRef.current
     if (!el || typeof IntersectionObserver === 'undefined') {
-      setThreadsDrawn(true)
-      return
+      const id = window.setTimeout(() => setThreadsDrawn(true), 0)
+      return () => window.clearTimeout(id)
     }
     const io = new IntersectionObserver(
       (entries) => {
@@ -411,14 +411,17 @@ function ClotheslineRow({
   photos,
   speed = 24,
   direction = 'left',
+  active = true,
   onOpen,
 }: {
   photos: PolaroidPhoto[]
   speed?: number
   direction?: 'left' | 'right'
+  active?: boolean
   onOpen: (p: PolaroidPhoto) => void
 }) {
   const trackRef = useRef<HTMLDivElement | null>(null)
+  const halfWidthRef = useRef(0)
   const stateRef = useRef({
     offset: 0,
     inertia: 0,
@@ -431,6 +434,19 @@ function ClotheslineRow({
   })
 
   useEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+    const measure = () => {
+      halfWidthRef.current = track.scrollWidth / 2
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(track)
+    return () => ro.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!active) return
     let raf = 0
     let prev = performance.now()
 
@@ -439,9 +455,9 @@ function ClotheslineRow({
       prev = now
       const track = trackRef.current
       const st = stateRef.current
-      if (track) {
-        const half = track.scrollWidth / 2
-        if (!st.dragging && half > 0) {
+      const half = halfWidthRef.current
+      if (track && half > 0) {
+        if (!st.dragging) {
           if (Math.abs(st.inertia) > 1) {
             st.offset += st.inertia * dt
             st.inertia *= Math.pow(0.04, dt)
@@ -459,7 +475,7 @@ function ClotheslineRow({
 
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [direction, speed])
+  }, [active, direction, speed])
 
   const handleOpen = (photo: PolaroidPhoto) => {
     if (stateRef.current.moved) return
@@ -533,9 +549,27 @@ function ClotheslineRow({
 
 export function PhotographySection() {
   const [activePhoto, setActivePhoto] = useState<PolaroidPhoto | null>(null)
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const [inView, setInView] = useState(true)
+
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries.some((e) => e.isIntersecting)),
+      { rootMargin: '220px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   return (
-    <section id="photos" className="relative overflow-hidden py-20 sm:py-24">
+    <section
+      id="photos"
+      ref={sectionRef}
+      data-inview={inView}
+      className="relative overflow-hidden py-20 sm:py-24"
+    >
       <ScrollReveal variant="up" className="mb-12 px-5 text-center">
         <h2 className="text-[32px] leading-[1.2] text-[#252525] sm:text-[50px]">
           <strong className="nk-font-display font-bold">The </strong>
@@ -550,8 +584,8 @@ export function PhotographySection() {
       </ScrollReveal>
 
       <div className="flex flex-col gap-14">
-        <ClotheslineRow photos={POLAROID_ROW_1} speed={26} direction="left" onOpen={setActivePhoto} />
-        <ClotheslineRow photos={POLAROID_ROW_2} speed={22} direction="right" onOpen={setActivePhoto} />
+        <ClotheslineRow photos={POLAROID_ROW_1} speed={26} direction="left" active={inView} onOpen={setActivePhoto} />
+        <ClotheslineRow photos={POLAROID_ROW_2} speed={22} direction="right" active={inView} onOpen={setActivePhoto} />
       </div>
 
       {activePhoto && (
@@ -598,34 +632,68 @@ const PETALS = [
 ]
 
 export function FooterSection() {
-  const [parallax, setParallax] = useState({ x: 0, y: 0 })
+  const footerRef = useRef<HTMLElement | null>(null)
+  const bgRef = useRef<HTMLImageElement | null>(null)
+  const rafRef = useRef(0)
+  const [inView, setInView] = useState(true)
+
+  useEffect(() => {
+    const el = footerRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries.some((e) => e.isIntersecting)),
+      { rootMargin: '160px 0px' },
+    )
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      if (rafRef.current) cancelAnimationFrame(rafRef.current)
+    }
+  }, [])
 
   const onMove = (e: React.PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    setParallax({
-      x: ((e.clientX - r.left) / r.width - 0.5) * -10,
-      y: ((e.clientY - r.top) / r.height - 0.5) * -6,
+    const el = footerRef.current
+    const bg = bgRef.current
+    if (!el || !bg) return
+    const clientX = e.clientX
+    const clientY = e.clientY
+    if (rafRef.current) return
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = 0
+      const r = el.getBoundingClientRect()
+      const px = ((clientX - r.left) / r.width - 0.5) * -10
+      const py = ((clientY - r.top) / r.height - 0.5) * -6
+      bg.style.transform = `scale(1.03) translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`
     })
+  }
+
+  const onLeave = () => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = 0
+    }
+    if (bgRef.current) {
+      bgRef.current.style.transform = 'scale(1.03) translate3d(0px, 0px, 0)'
+    }
   }
 
   return (
     <footer
+      ref={footerRef}
+      data-inview={inView}
       onPointerMove={onMove}
-      onPointerLeave={() => setParallax({ x: 0, y: 0 })}
+      onPointerLeave={onLeave}
       className="relative mx-auto w-full max-w-[1440px] overflow-hidden bg-[#fcf5ea]"
     >
       <div className="relative min-h-[680px] w-full sm:min-h-[760px]">
         <img
+          ref={bgRef}
           src={PORTFOLIO_ASSETS.footerIllustration}
           alt=""
           aria-hidden="true"
           loading="lazy"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-full w-full object-cover object-bottom transition-transform duration-500 ease-out"
-          style={{
-            transform: `scale(1.03) translate3d(${parallax.x.toFixed(1)}px, ${parallax.y.toFixed(
-              1,
-            )}px, 0)`,
-          }}
+          style={{ transform: 'scale(1.03) translate3d(0px, 0px, 0)' }}
         />
 
         {PETALS.map((p, idx) => (

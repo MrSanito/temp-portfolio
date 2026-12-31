@@ -11,14 +11,18 @@ import {
   SERVICES,
 } from '../data'
 
-function LiveClock() {
+function LiveClock({ active = true }: { active?: boolean }) {
   const [now, setNow] = useState<Date | null>(null)
 
   useEffect(() => {
-    setNow(new Date())
+    if (!active) return
+    const init = window.setTimeout(() => setNow(new Date()), 0)
     const id = window.setInterval(() => setNow(new Date()), 1000)
-    return () => window.clearInterval(id)
-  }, [])
+    return () => {
+      window.clearTimeout(init)
+      window.clearInterval(id)
+    }
+  }, [active])
 
   const hours = now ? (now.getHours() % 12) + now.getMinutes() / 60 : 9.33
   const minutes = now ? now.getMinutes() : 20
@@ -484,50 +488,138 @@ export function HeroNavbar() {
   )
 }
 
-export function HeroSection() {
+export function HeroFloatingFrame({ frameRef }: { frameRef?: React.RefObject<HTMLDivElement | null> }) {
+  return (
+    <div
+      className="absolute right-[3.8vw] top-[168px] hidden lg:block"
+      style={{ width: 'clamp(230px, 20vw, 310px)' }}
+    >
+      <div ref={frameRef} className="nk-parallax-frame">
+        <div className="nk-frame-hang relative">
+          <img
+            src={PORTFOLIO_ASSETS.heroPortrait}
+            alt="Vishal (Zynito) in a gold frame"
+            className="block h-auto w-full"
+          />
+          {HERO_STICKERS.map((sticker, idx) => (
+            <img
+              key={sticker.id}
+              src={sticker.image}
+              alt=""
+              aria-hidden="true"
+              className="nk-sticker"
+              style={{
+                left: `${sticker.x}%`,
+                top: `${sticker.y}%`,
+                width: `${sticker.size}%`,
+                animationDelay: `${idx * 0.4}s`,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function HeroSection({
+  fadeRef,
+  externalFrameRef,
+  hideDesktopFrame = false,
+}: {
+  fadeRef?: React.RefObject<HTMLDivElement | null>
+  externalFrameRef?: React.RefObject<HTMLDivElement | null>
+  hideDesktopFrame?: boolean
+} = {}) {
   const heroRef = useRef<HTMLElement | null>(null)
   const fxRef = useRef<HTMLDivElement | null>(null)
+  const clockRef = useRef<HTMLDivElement | null>(null)
+  const playerRef = useRef<HTMLDivElement | null>(null)
+  const localFrameRef = useRef<HTMLDivElement | null>(null)
+  const frameRef = externalFrameRef ?? localFrameRef
+  const centerRef = useRef<HTMLDivElement | null>(null)
+  const pointerRafRef = useRef(0)
   const lastTrailRef = useRef(0)
   const [greetingIndex, setGreetingIndex] = useState(1)
+  const [inView, setInView] = useState(true)
 
   useEffect(() => {
+    const el = heroRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries.some((e) => e.isIntersecting)),
+      { rootMargin: '120px 0px' },
+    )
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      if (pointerRafRef.current) window.cancelAnimationFrame(pointerRafRef.current)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!inView) return
     const id = window.setInterval(() => {
       setGreetingIndex((prev) => (prev + 1) % GREETINGS.length)
     }, 2800)
     return () => window.clearInterval(id)
-  }, [])
+  }, [inView])
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const el = heroRef.current
     if (!el) return
-    const r = el.getBoundingClientRect()
-    const cx = ((e.clientX - r.left) / r.width - 0.5) * 2
-    const cy = ((e.clientY - r.top) / r.height - 0.5) * 2
-    el.style.setProperty('--cx', cx.toFixed(3))
-    el.style.setProperty('--cy', cy.toFixed(3))
+    const clientX = e.clientX
+    const clientY = e.clientY
+
+    if (!pointerRafRef.current && window.innerWidth >= 1024) {
+      pointerRafRef.current = window.requestAnimationFrame(() => {
+        pointerRafRef.current = 0
+        const r = el.getBoundingClientRect()
+        const cx = ((clientX - r.left) / r.width - 0.5) * 2
+        const cy = ((clientY - r.top) / r.height - 0.5) * 2
+        if (centerRef.current) {
+          centerRef.current.style.transform = `translate3d(${(cx * -14).toFixed(1)}px, ${(cy * -10).toFixed(1)}px, 0)`
+        }
+        if (clockRef.current) {
+          clockRef.current.style.transform = `translate3d(${(cx * 38).toFixed(1)}px, ${(cy * 26).toFixed(1)}px, 0)`
+        }
+        if (playerRef.current) {
+          playerRef.current.style.transform = `translate3d(${(cx * 18).toFixed(1)}px, ${(cy * 12).toFixed(1)}px, 0)`
+        }
+        if (frameRef.current) {
+          frameRef.current.style.transform = `perspective(900px) translate3d(${(cx * 28).toFixed(1)}px, ${(cy * 18).toFixed(1)}px, 0) rotateY(${(cx * 15).toFixed(2)}deg) rotateX(${(cy * -11).toFixed(2)}deg)`
+        }
+      })
+    }
 
     const now = performance.now()
-    if (fxRef.current && now - lastTrailRef.current > 75) {
+    const fx = fxRef.current
+    if (fx && now - lastTrailRef.current > 110 && fx.childElementCount < 10) {
       lastTrailRef.current = now
+      const r = el.getBoundingClientRect()
       const glyphs = ['✦', '✧', '❋', '★']
       const colors = ['#efaf52', '#b3446c', '#f5c04e', '#0b7efd']
       const span = document.createElement('span')
       span.className = 'nk-trail'
       span.textContent = glyphs[Math.floor(Math.random() * glyphs.length)]
-      span.style.left = `${e.clientX - r.left}px`
-      span.style.top = `${e.clientY - r.top}px`
+      span.style.left = `${clientX - r.left}px`
+      span.style.top = `${clientY - r.top}px`
       span.style.color = colors[Math.floor(Math.random() * colors.length)]
       span.style.setProperty('--dx', `${(Math.random() - 0.5) * 54}px`)
-      fxRef.current.appendChild(span)
+      fx.appendChild(span)
       window.setTimeout(() => span.remove(), 920)
     }
   }
 
   const handlePointerLeave = () => {
-    const el = heroRef.current
-    if (!el) return
-    el.style.setProperty('--cx', '0')
-    el.style.setProperty('--cy', '0')
+    if (pointerRafRef.current) {
+      window.cancelAnimationFrame(pointerRafRef.current)
+      pointerRafRef.current = 0
+    }
+    if (centerRef.current) centerRef.current.style.transform = 'translate3d(0px, 0px, 0)'
+    if (clockRef.current) clockRef.current.style.transform = 'translate3d(0px, 0px, 0)'
+    if (playerRef.current) playerRef.current.style.transform = 'translate3d(0px, 0px, 0)'
+    if (frameRef.current) frameRef.current.style.transform = 'none'
   }
 
   const greeting = GREETINGS[greetingIndex]
@@ -537,6 +629,7 @@ export function HeroSection() {
     <section
       id="top"
       ref={heroRef}
+      data-inview={inView}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className="nk-hero flex flex-col justify-center"
@@ -545,122 +638,102 @@ export function HeroSection() {
       <div ref={fxRef} aria-hidden="true" className="nk-hero-fx" />
 
       {/* Subtle golden twinkling dust sparkles */}
-      {HERO_SPARKLES.map((s, idx) => (
-        <span
-          key={idx}
-          aria-hidden="true"
-          className="nk-dust"
-          style={{
-            left: s.left,
-            top: s.top,
-            fontSize: s.size,
-            animationDelay: s.delay,
-          }}
-        >
-          ✦
-        </span>
-      ))}
+      {hideDesktopFrame ? null : (
+        HERO_SPARKLES.map((s, idx) => (
+          <span
+            key={idx}
+            aria-hidden="true"
+            className="nk-dust"
+            style={{
+              left: s.left,
+              top: s.top,
+              width: s.size,
+              height: s.size,
+              animationDelay: s.delay,
+              animationDuration: s.dur,
+            }}
+          >
+            <svg viewBox="0 0 24 24" className="h-full w-full" fill="currentColor">
+              <path d="M12 1.5C12.9 7.7 16.3 11.1 22.5 12C16.3 12.9 12.9 16.3 12 22.5C11.1 16.3 7.7 12.9 1.5 12C7.7 11.1 11.1 7.7 12 1.5Z" />
+            </svg>
+          </span>
+        ))
+      )}
 
-      {/* Desktop floating Clock */}
-      <div className="nk-parallax-clock absolute left-[4.2vw] top-[120px] z-10 hidden lg:block">
-        <LiveClock />
-      </div>
-
-      {/* Desktop floating Turntable */}
-      <div className="nk-parallax-player absolute bottom-[68px] left-[7.5vw] z-20 hidden lg:block">
-        <TurntablePlayer />
-      </div>
-
-      {/* Desktop floating Gold Frame Portrait with Stickers */}
-      <div
-        className="absolute right-[3.8vw] top-[168px] z-10 hidden lg:block"
-        style={{ width: 'clamp(230px, 20vw, 310px)' }}
-      >
-        <div className="nk-parallax-frame">
-          <div className="nk-frame-hang relative">
-            <img
-              src={PORTFOLIO_ASSETS.heroPortrait}
-              alt="Vishal (Zynito) in a gold frame"
-              className="block h-auto w-full"
-            />
-            {HERO_STICKERS.map((sticker, idx) => (
-              <img
-                key={sticker.id}
-                src={sticker.image}
-                alt=""
-                aria-hidden="true"
-                className="nk-sticker"
-                style={{
-                  left: `${sticker.x}%`,
-                  top: `${sticker.y}%`,
-                  width: `${sticker.size}%`,
-                  animationDelay: `${idx * 0.4}s`,
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Center Hero Content */}
-      <div className="nk-parallax-center relative z-10 mx-auto flex w-full max-w-[920px] flex-col items-center px-6 pb-16 pt-8 text-center lg:pb-24 lg:pt-12">
-        {/* Mobile portrait shown above greeting */}
-        <div className="relative mb-6 w-[200px] sm:w-[230px] lg:hidden">
-          <div className="nk-frame-hang relative">
-            <img
-              src={PORTFOLIO_ASSETS.heroPortrait}
-              alt="Vishal (Zynito) in a gold frame"
-              className="block h-auto w-full"
-            />
-            {HERO_STICKERS.map((sticker, idx) => (
-              <img
-                key={sticker.id}
-                src={sticker.image}
-                alt=""
-                aria-hidden="true"
-                className="nk-sticker"
-                style={{
-                  left: `${sticker.x}%`,
-                  top: `${sticker.y}%`,
-                  width: `${sticker.size}%`,
-                  animationDelay: `${idx * 0.4}s`,
-                }}
-              />
-            ))}
-          </div>
+      {/* Desktop fading wrapper (clock, turntable & center text fade into mist while frame stays pinned) */}
+      <div ref={fadeRef} className="nk-hero-fade-group">
+        {/* Desktop floating Clock */}
+        <div ref={clockRef} className="nk-parallax-clock absolute left-[4.2vw] top-[120px] z-10 hidden lg:block">
+          <LiveClock active={inView} />
         </div>
 
-        <div className="flex min-h-[1.25em] items-center justify-center">
-          <div key={greeting.lang} className="nk-greeting" dir={greeting.lang === 'ur' ? 'rtl' : 'ltr'}>
-            {greeting.text}
-          </div>
-        </div>
-
-        <h1 className="nk-name mt-1">
-          {nameLetters.map((char, idx) => (
-            <span key={idx} style={{ animationDelay: `${0.08 + idx * 0.035}s` }}>
-              {char}
-            </span>
-          ))}
-        </h1>
-
-        <p className="nk-role">a Backend &amp; AI Engineer.</p>
-
-        <a
-          href="#about"
-          onClick={(e) => {
-            e.preventDefault()
-            document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
-          }}
-          className="nk-hero-cta"
-        >
-          Get to know me →
-        </a>
-
-        {/* Mobile Clock + Turntable */}
-        <div className="mt-10 flex items-center justify-center gap-6 lg:hidden">
-          <LiveClock />
+        {/* Desktop floating Turntable */}
+        <div ref={playerRef} className="nk-parallax-player absolute bottom-[68px] left-[7.5vw] z-20 hidden lg:block">
           <TurntablePlayer />
+        </div>
+
+        {!hideDesktopFrame && <HeroFloatingFrame frameRef={frameRef} />}
+
+        {/* Center Hero Content */}
+        <div ref={centerRef} className="nk-parallax-center relative z-10 mx-auto flex w-full max-w-[920px] flex-col items-center px-6 pb-16 pt-8 text-center lg:pb-24 lg:pt-12">
+          {/* Mobile portrait shown above greeting */}
+          <div className="relative mb-6 w-[200px] sm:w-[230px] lg:hidden">
+            <div className="nk-frame-hang relative">
+              <img
+                src={PORTFOLIO_ASSETS.heroPortrait}
+                alt="Vishal (Zynito) in a gold frame"
+                className="block h-auto w-full"
+              />
+              {HERO_STICKERS.map((sticker, idx) => (
+                <img
+                  key={sticker.id}
+                  src={sticker.image}
+                  alt=""
+                  aria-hidden="true"
+                  className="nk-sticker"
+                  style={{
+                    left: `${sticker.x}%`,
+                    top: `${sticker.y}%`,
+                    width: `${sticker.size}%`,
+                    animationDelay: `${idx * 0.4}s`,
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="flex min-h-[1.25em] items-center justify-center">
+            <div key={greeting.lang} className="nk-greeting" dir={greeting.lang === 'ur' ? 'rtl' : 'ltr'}>
+              {greeting.text}
+            </div>
+          </div>
+
+          <h1 className="nk-name mt-1">
+            {nameLetters.map((char, idx) => (
+              <span key={idx} style={{ animationDelay: `${0.08 + idx * 0.035}s` }}>
+                {char}
+              </span>
+            ))}
+          </h1>
+
+          <p className="nk-role">a Backend &amp; AI Engineer.</p>
+
+          <a
+            href="#about"
+            onClick={(e) => {
+              e.preventDefault()
+              document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
+            }}
+            className="nk-hero-cta"
+          >
+            Get to know me →
+          </a>
+
+          {/* Mobile Clock + Turntable */}
+          <div className="mt-10 flex items-center justify-center gap-6 lg:hidden">
+            <LiveClock active={inView} />
+            <TurntablePlayer />
+          </div>
         </div>
       </div>
 
