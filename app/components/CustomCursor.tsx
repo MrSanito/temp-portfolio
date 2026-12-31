@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 
 export default function CustomCursor() {
   const pathname = usePathname();
+  const isPortfolio = Boolean(pathname?.startsWith("/portfolio"));
   const cursorRef = useRef<HTMLDivElement>(null);
   const cursorFollowerRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
@@ -80,6 +81,7 @@ export default function CustomCursor() {
 
   useEffect(() => {
     setMounted(true);
+    if (isPortfolio) return;
     
     const updateMousePos = (x: number, y: number) => {
       posRef.current.mouseX = x;
@@ -242,12 +244,12 @@ export default function CustomCursor() {
       window.removeEventListener("touchmove", handleTouch);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, []);
+  }, [isPortfolio]);
 
   // Render logic: 
-  // - Show Pet everywhere if mounted
+  // - Disable custom cursor & oneko pet on /portfolio (ChikuBird lives there instead)
   // - Hide Dot/Follower on touch devices
-  if (!mounted) return null;
+  if (!mounted || isPortfolio) return null;
 
   const isTouchDevice = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
 
