@@ -235,6 +235,7 @@ body:has(.nk-root) {
   width: 100%;
   min-height: 100svh;
   min-height: max(680px, 98svh);
+  container-type: inline-size;
   background-color: var(--nk-paper);
   background-image: linear-gradient(var(--nk-gold-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--nk-gold-line) 1px, transparent 1px);
@@ -266,13 +267,21 @@ body:has(.nk-root) {
 }
 
 .nk-name {
-  font-family: 'Clash Display', sans-serif;
-  font-weight: 600;
-  color: var(--nk-ink);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  font-size: clamp(46px, 5.9vw, 88px);
+  font-family: 'Clash Display', sans-serif, 'Noto Serif Devanagari', 'Noto Nastaliq Urdu',
+    'Noto Serif KR', 'Noto Serif JP', serif;
+  font-weight: 500;
+  font-style: normal;
+  color: rgb(47, 58, 95);
+  line-height: 1em;
+  letter-spacing: 0em;
+  font-size: calc(0.61 * min(8.2cqw, 17svh));
   white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .nk-name {
+    font-size: clamp(32px, 8.5cqw, 42px);
+  }
 }
 
 .nk-name span {

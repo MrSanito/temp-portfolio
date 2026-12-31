@@ -692,7 +692,7 @@ export function FooterSection() {
           alt=""
           aria-hidden="true"
           loading="lazy"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-full w-full object-cover object-bottom transition-transform duration-500 ease-out"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-full w-full origin-bottom object-cover object-bottom transition-transform duration-500 ease-out"
           style={{ transform: 'scale(1.03) translate3d(0px, 0px, 0)' }}
         />
 

@@ -118,7 +118,7 @@ export const PORTFOLIO_ASSETS = {
   ctaWaveBg: '/portfolio/images/BvKI9Bd1XgHLS7McP5dAnzTrKqw.png',
   ctaGif: '/portfolio/images/R7xrXdnPTPPGoJe9vObsOei0.gif',
   curiousCenterPortrait: '/portfolio/images/zynito-curious-gojo.png',
-  footerIllustration: '/portfolio/images/doNiehObLQGJt9qJowQNbt9Y71w.png',
+  footerIllustration: '/portfolio/images/zynito-footer-eren.png',
   chikuBird: '/portfolio/images/chiku-bird.webp',
   chikuBirdSprite: '/portfolio/images/chiku-bird-spritesheet.png',
 }

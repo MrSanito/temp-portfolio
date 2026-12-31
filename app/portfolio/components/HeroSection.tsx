@@ -708,9 +708,13 @@ export function HeroSection({
             </div>
           </div>
 
-          <h1 className="nk-name mt-1">
+          <h1 className="nk-name mt-1" aria-label="I’m Zynito.">
             {nameLetters.map((char, idx) => (
-              <span key={idx} style={{ animationDelay: `${0.08 + idx * 0.035}s` }}>
+              <span
+                key={idx}
+                aria-hidden="true"
+                style={{ animationDelay: `${(0.2 + idx * 0.05).toFixed(2)}s` }}
+              >
                 {char}
               </span>
             ))}
