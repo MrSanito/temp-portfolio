@@ -162,8 +162,8 @@ export function ServicesSection() {
                   {/* Floating tilted sticker stamp anchored on alternating outer corner */}
                   <div
                     aria-hidden="true"
-                    className={`nk-font-display pointer-events-none absolute -top-5 z-20 flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#222222] text-[16px] font-bold text-white shadow-[3px_3px_0_#222222] sm:h-14 sm:w-14 sm:text-[18px] ${
-                      isEven ? '-left-4 -rotate-12 sm:-left-5' : '-right-4 rotate-12 sm:-right-5'
+                    className={`nk-font-display pointer-events-none absolute -top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#222222] text-[15px] font-bold text-white shadow-[3px_3px_0_#222222] sm:-top-5 sm:h-14 sm:w-14 sm:text-[18px] ${
+                      isEven ? '-left-2 -rotate-12 sm:-left-5' : '-right-2 rotate-12 sm:-right-5'
                     }`}
                     style={{ backgroundColor: svc.iconBg }}
                   >
@@ -392,6 +392,7 @@ function ProjectCard({
     let rafId = 0
     const update = () => {
       rafId = 0
+      if (window.innerWidth < 768) return
       const el = articleRef.current
       const inner = scaleRef.current
       if (!el || !inner) return
@@ -418,7 +419,7 @@ function ProjectCard({
   return (
     <article
       ref={articleRef}
-      className="sticky mx-auto w-full max-w-[1125px]"
+      className="relative mx-auto w-full max-w-[1125px] md:sticky"
       style={{
         top: project.stickyTop,
         zIndex: 10 + index,
@@ -426,7 +427,7 @@ function ProjectCard({
     >
       <div
         ref={scaleRef}
-        className="relative w-full transition-shadow duration-300"
+        className="nk-project-card-inner relative w-full transition-shadow duration-300"
         style={{
           transform: `rotate(${project.rotateDeg}deg)`,
           transformOrigin: 'center top',
@@ -582,7 +583,7 @@ function ProjectCard({
                     type="button"
                     onClick={prev}
                     aria-label="Previous image"
-                    className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-sm transition-opacity hover:bg-black/65 group-hover:opacity-100"
+                    className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white opacity-90 backdrop-blur-sm transition-opacity hover:bg-black/65 lg:opacity-0 lg:group-hover:opacity-100"
                   >
                     <ChevronLeft size={18} />
                   </button>
@@ -590,7 +591,7 @@ function ProjectCard({
                     type="button"
                     onClick={next}
                     aria-label="Next image"
-                    className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-sm transition-opacity hover:bg-black/65 group-hover:opacity-100"
+                    className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white opacity-90 backdrop-blur-sm transition-opacity hover:bg-black/65 lg:opacity-0 lg:group-hover:opacity-100"
                   >
                     <ChevronRight size={18} />
                   </button>
@@ -648,9 +649,9 @@ function GooglyEyesButton() {
       href={EXTERNAL_LINKS.githubProfile}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-3.5 rounded-[30px] bg-[#fa6969] py-1.5 pl-6 pr-1.5 text-white shadow-[0_2px_2px_rgba(0,0,0,0.25)] transition-transform duration-300 hover:scale-105"
+      className="inline-flex max-w-full items-center gap-2.5 rounded-[30px] bg-[#fa6969] py-1.5 pl-4 pr-1.5 text-white shadow-[0_2px_2px_rgba(0,0,0,0.25)] transition-transform duration-300 hover:scale-105 sm:gap-3.5 sm:pl-6"
     >
-      <span className="nk-font-manrope text-[15px] font-bold tracking-[-0.02em] sm:text-[16px]">
+      <span className="nk-font-manrope text-[13.5px] font-bold tracking-[-0.02em] sm:text-[16px]">
         Are you ready to see more?
       </span>
       <span className="flex items-center gap-1" aria-hidden="true">
@@ -705,11 +706,11 @@ const PIN_BG = {
 export function WallOfNiceWords() {
   return (
     <section className="mx-auto my-8 max-w-[1440px] px-3 sm:px-6">
-      <div className="nk-corkboard relative px-6 py-14 sm:px-12 sm:py-16 lg:px-16">
+      <div className="nk-corkboard relative px-4 py-12 sm:px-10 sm:py-16 lg:px-16">
         <ScrollReveal variant="pop">
           <div
-            className="nk-sticky-note relative z-10 mb-10 inline-block max-w-[330px] bg-[#fbfaf5] px-6 pb-5 pt-7"
-            style={{ transform: 'rotate(-4deg)' }}
+            className="nk-sticky-note nk-wall-note relative z-10 mb-10 inline-block max-w-[330px] bg-[#fbfaf5] px-5 pb-5 pt-7 sm:px-6"
+            style={{ transform: 'rotate(-4deg)', '--note-rotate': '-4deg' } as React.CSSProperties}
           >
             <span className="nk-pin" style={{ background: PIN_BG.red }} aria-hidden="true" />
             <h2 className="nk-font-display text-[22px] font-bold leading-[1.05] tracking-[-0.02em] text-[#1f2a1e]">
@@ -725,11 +726,14 @@ export function WallOfNiceWords() {
           {TESTIMONIALS.map((note, idx) => (
             <ScrollReveal key={note.id} variant="pop" delay={idx * 75}>
               <div
-                className="nk-sticky-note relative flex min-h-[215px] flex-col justify-between px-6 pb-5 pt-8 text-[#1d1b16]"
-                style={{
-                  backgroundColor: note.color,
-                  transform: `rotate(${note.rotateDeg}deg) translateY(${note.offsetY}px)`,
-                }}
+                className="nk-sticky-note nk-wall-note relative flex min-h-[200px] flex-col justify-between px-5 pb-5 pt-8 text-[#1d1b16] sm:min-h-[215px] sm:px-6"
+                style={
+                  {
+                    backgroundColor: note.color,
+                    transform: `rotate(${note.rotateDeg}deg) translateY(${note.offsetY}px)`,
+                    '--note-rotate': `${note.rotateDeg}deg`,
+                  } as React.CSSProperties
+                }
               >
                 <span
                   className="nk-pin"
@@ -770,16 +774,16 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="mx-auto grid max-w-[1160px] grid-cols-1 items-start gap-12 px-6 py-24 sm:px-10 lg:grid-cols-[0.88fr_1.12fr] lg:gap-16"
+      className="mx-auto grid max-w-[1160px] grid-cols-1 items-start gap-10 px-5 py-16 sm:gap-12 sm:px-10 sm:py-24 lg:grid-cols-[0.88fr_1.12fr] lg:gap-16"
     >
       <ScrollReveal variant="left" className="lg:sticky lg:top-32">
         <span className="nk-font-dm inline-block rounded-full bg-[#f9ab3b] px-4 py-1.5 text-[13px] font-semibold text-white shadow-xs">
           A Little Q&amp;A
         </span>
 
-        <h1 className="mt-5 text-[38px] leading-[1.08] tracking-[-0.02em] text-[#222222] sm:text-[48px]">
+        <h1 className="mt-5 text-[30px] leading-[1.08] tracking-[-0.02em] text-[#222222] sm:text-[42px] lg:text-[48px]">
           <span className="nk-font-display font-semibold">A Few </span>
-          <span className="nk-font-script text-[44px] font-normal sm:text-[56px]">Things</span>
+          <span className="nk-font-script text-[36px] font-normal sm:text-[50px] lg:text-[56px]">Things</span>
           <br />
           <span className="nk-font-display font-semibold">You Might Be</span>
           <br />

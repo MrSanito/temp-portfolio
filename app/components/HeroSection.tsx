@@ -34,7 +34,7 @@ export default function HeroSection({ quote }: HeroSectionProps) {
           animate="animate"
         >
           {/* Hero Section */}
-          <div className="flex flex-col-reverse md:flex-row items-center gap-10 md:gap-20">
+          <div className="flex flex-col-reverse md:flex-row items-center gap-10 md:gap-12 lg:gap-20">
               <motion.div
                   initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
@@ -105,7 +105,7 @@ export default function HeroSection({ quote }: HeroSectionProps) {
                   whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: false }}
                   transition={{ duration: 0.3, delay: 0.1 }}
-                  className="relative group w-48 h-48 sm:w-64 sm:h-64 md:w-96 md:h-96 shrink-0"
+                  className="relative group w-48 h-48 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-96 lg:h-96 shrink-0"
               >
                   <TiltCard className="w-full h-full">
                       <div className="absolute inset-0  rounded-3xl rotate-6 group-hover:rotate-3 transition-transform opacity-20 blur-2xl"></div>
@@ -122,7 +122,7 @@ export default function HeroSection({ quote }: HeroSectionProps) {
                       <motion.div 
                         animate={{ y: [0, -10, 0] }}
                         transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-                        className="absolute -bottom-6 -right-6 bg-black/80 backdrop-blur-md border border-white/10 p-4 rounded-2xl flex items-center gap-3 shadow-xl"
+                        className="absolute -bottom-4 -right-2 sm:-bottom-6 sm:-right-6 bg-black/80 backdrop-blur-md border border-white/10 p-2.5 sm:p-4 rounded-2xl flex items-center gap-2 sm:gap-3 shadow-xl"
                       >
                          <span className="text-2xl">🤞</span>
                          <div className="flex flex-col">
@@ -144,7 +144,7 @@ export default function HeroSection({ quote }: HeroSectionProps) {
                   transition={{ duration: 0.3, delay: 0.2 }}
                   className="flex-1" // Removed styling from here, moving to TiltCard or inner
               >
-                  <TiltCard className="h-full bg-secondary/10 border border-white/5 hover:border-purple-500/20 rounded-3xl p-8 flex flex-col justify-center text-center md:text-left relative overflow-hidden group transition-colors">
+                  <TiltCard className="h-full bg-secondary/10 border border-white/5 hover:border-purple-500/20 rounded-3xl p-6 sm:p-8 flex flex-col justify-center text-center md:text-left relative overflow-hidden group transition-colors">
                       <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
                           <Code2 className="w-16 h-16" />
                       </div>

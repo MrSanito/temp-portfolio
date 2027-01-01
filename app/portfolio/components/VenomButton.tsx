@@ -295,7 +295,7 @@ export function VenomButton({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="nk-font-playfair relative z-20 inline-flex h-[58px] items-center justify-center whitespace-nowrap rounded-full px-9 text-[25px] font-bold leading-none tracking-[-0.01em] text-white outline-none focus-visible:ring-4 focus-visible:ring-black/20 sm:text-[26px]"
+        className="nk-font-playfair relative z-20 inline-flex h-[54px] items-center justify-center whitespace-nowrap rounded-full px-7 text-[21px] font-bold leading-none tracking-[-0.01em] text-white outline-none focus-visible:ring-4 focus-visible:ring-black/20 sm:h-[58px] sm:px-9 sm:text-[26px]"
         style={{
           background: 'radial-gradient(120% 90% at 50% 0%, #525252 0%, #1c1c1c 45%, #050505 100%)',
           textShadow: '0 1px 0 rgba(0,0,0,0.75), 0 -0.5px 0 rgba(255,255,255,0.25)',

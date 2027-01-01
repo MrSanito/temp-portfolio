@@ -32,6 +32,19 @@ export function PortfolioClient() {
       rafId = 0
       const vh = window.innerHeight || 900
       const sy = window.scrollY
+      const isDesktop = window.innerWidth >= 1024
+
+      // On phone & tablet (< 1024px), the hero flows naturally — keep it crisp and un-faded
+      if (!isDesktop) {
+        if (heroFadeRef.current) {
+          heroFadeRef.current.style.opacity = '1'
+          heroFadeRef.current.style.transform = 'none'
+        }
+        if (mistRef.current) {
+          mistRef.current.style.opacity = '0'
+        }
+        return
+      }
 
       // 1. Center text, clock & turntable fade away smoothly during the first 48% of scroll
       if (heroFadeRef.current) {

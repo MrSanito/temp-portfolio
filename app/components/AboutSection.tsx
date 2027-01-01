@@ -12,7 +12,7 @@ export default function AboutSection() {
     const currentSong = { title: "Coding Mode", artist: "LoFi" }; // Placeholder directly in visual component
 
     return (
-        <section id="about" className="min-h-screen flex flex-col justify-center py-24 px-6 max-w-7xl mx-auto">
+        <section id="about" className="min-h-screen flex flex-col justify-center py-20 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto">
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -47,12 +47,12 @@ export default function AboutSection() {
                                 <div className="w-3 h-3 rounded-full bg-green-500/80" />
                                 <span className="ml-2 text-xs text-muted-foreground font-medium">vishal@portfolio:~$</span>
                             </div>
-                            <div className="p-6 space-y-3 text-muted-foreground/90">
+                            <div className="p-4 sm:p-6 space-y-3 text-muted-foreground/90">
                                 <div>
                                     <span className="text-green-500/90 font-bold">➜</span> <span className="text-blue-500/90 font-bold">~</span> <span className="text-purple-400">neofetch</span>
                                 </div>
-                                <div className="grid grid-cols-[80px_1fr] gap-6 pt-2">
-                                    <div className="text-purple-500 flex items-center justify-center text-5xl">
+                                <div className="grid grid-cols-[52px_1fr] sm:grid-cols-[80px_1fr] gap-3 sm:gap-6 pt-2">
+                                    <div className="text-purple-500 flex items-center justify-center text-4xl sm:text-5xl">
                                         <FiTerminal />
                                     </div>
                                     <div className="space-y-1.5 text-xs">
