@@ -113,7 +113,7 @@ body:has(.nk-root) {
   z-index: 60;
   display: flex;
   justify-content: center;
-  padding: 20px 20px 0;
+  padding: 12px 12px 0;
   pointer-events: none;
 }
 
@@ -121,16 +121,27 @@ body:has(.nk-root) {
   pointer-events: auto;
   width: 100%;
   max-width: 1141px;
-  min-height: 54px;
+  min-height: 52px;
   background: rgba(252, 245, 234, 0.98);
   border: 1px solid #222222;
   border-radius: 35px;
-  padding: 6px 8px 6px 24px;
+  padding: 5px 8px 5px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 10px;
   box-shadow: 0 4px 18px rgba(47, 58, 95, 0.06);
+}
+
+@media (min-width: 640px) {
+  .nk-nav-wrap {
+    padding: 20px 20px 0;
+  }
+  .nk-nav-pill {
+    min-height: 54px;
+    padding: 6px 8px 6px 24px;
+    gap: 16px;
+  }
 }
 
 /* Zynit[O]! hand-drawn avatar navbar logo */
@@ -208,20 +219,27 @@ body:has(.nk-root) {
 
 .nk-nav-cta {
   font-family: 'Clash Display', sans-serif;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 600;
   color: #421a0c;
   background: var(--nk-amber);
   border-radius: 35px;
-  height: 40px;
-  padding: 0 26px;
-  display: inline-flex;
+  height: 38px;
+  padding: 0 18px;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   transition: transform 0.2s ease, filter 0.2s ease;
   text-decoration: none;
+}
+
+@media (min-width: 1024px) {
+  .nk-nav-cta {
+    font-size: 17px;
+    height: 40px;
+    padding: 0 26px;
+  }
 }
 
 .nk-nav-cta:hover {
@@ -233,15 +251,24 @@ body:has(.nk-root) {
 .nk-hero {
   position: relative;
   width: 100%;
-  min-height: 100svh;
-  min-height: max(680px, 98svh);
+  min-height: auto;
   container-type: inline-size;
   background-color: var(--nk-paper);
   background-image: linear-gradient(var(--nk-gold-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--nk-gold-line) 1px, transparent 1px);
   background-size: 48px 48px;
-  overflow: hidden;
-  padding-top: 96px;
+  overflow-x: clip;
+  overflow-y: visible;
+  padding-top: 84px;
+}
+
+@media (min-width: 1024px) {
+  .nk-hero {
+    min-height: 100svh;
+    min-height: max(680px, 98svh);
+    overflow: hidden;
+    padding-top: 96px;
+  }
 }
 
 .nk-hero-melt {
@@ -262,8 +289,15 @@ body:has(.nk-root) {
   color: var(--nk-accent);
   line-height: 1.25;
   white-space: nowrap;
-  font-size: clamp(64px, 9.8vw, 146px);
+  max-width: 100%;
+  font-size: clamp(38px, 11vw, 146px);
   animation: nk-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (min-width: 1024px) {
+  .nk-greeting {
+    font-size: clamp(64px, 9.8vw, 146px);
+  }
 }
 
 .nk-name {
@@ -274,13 +308,13 @@ body:has(.nk-root) {
   color: rgb(47, 58, 95);
   line-height: 1em;
   letter-spacing: 0em;
-  font-size: calc(0.61 * min(8.2cqw, 17svh));
+  font-size: clamp(34px, 9.2cqw, 72px);
   white-space: nowrap;
 }
 
-@media (max-width: 640px) {
+@media (min-width: 1024px) {
   .nk-name {
-    font-size: clamp(32px, 8.5cqw, 42px);
+    font-size: calc(0.61 * min(8.2cqw, 17svh));
   }
 }
 
@@ -425,37 +459,54 @@ body:has(.nk-root) {
 }
 
 /* Reference-matched Hero Stage: pinned grid + blue mist + gold frame over rising blue ribbon */
+/* On phone & tablet (< 1024px), keep hero in normal document flow so stacked content never clips. */
 .nk-hero-stage {
   position: relative;
-  min-height: 150svh;
+  min-height: auto;
   background-color: var(--nk-paper);
   background-image: linear-gradient(var(--nk-gold-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--nk-gold-line) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
-@media (min-width: 1024px) {
-  .nk-hero-stage {
-    min-height: 196svh;
-  }
-}
-
 .nk-hero-sticky-layer {
-  position: sticky;
-  top: 0;
-  height: 100svh;
+  position: relative;
+  height: auto;
   z-index: 1;
 }
 
 .nk-hero-fade-group {
-  position: absolute;
-  inset: 0;
-  padding-top: 96px;
+  position: relative;
   z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
   will-change: opacity, transform;
+}
+
+.nk-ribbon-sweeper {
+  position: relative;
+  z-index: 20;
+  margin-top: -28px;
+}
+
+@media (min-width: 1024px) {
+  .nk-hero-stage {
+    min-height: 196svh;
+  }
+  .nk-hero-sticky-layer {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+  .nk-hero-fade-group {
+    position: absolute;
+    inset: 0;
+    padding-top: 96px;
+  }
+  .nk-ribbon-sweeper {
+    margin-top: -92px;
+  }
 }
 
 .nk-hero-frame-sticky {
@@ -472,12 +523,6 @@ body:has(.nk-root) {
   .nk-hero-frame-sticky {
     display: block;
   }
-}
-
-.nk-ribbon-sweeper {
-  position: relative;
-  z-index: 20;
-  margin-top: -92px;
 }
 
 /* Pure GPU opacity blue atmospheric mist as the Hero fades behind the rising ribbon */
@@ -548,12 +593,18 @@ body:has(.nk-root) {
 
 .nk-ticker-text {
   font-family: 'DM Retrograde', monospace;
-  font-size: clamp(14px, 1.5vw, 22px);
-  letter-spacing: 0.65em;
+  font-size: clamp(13px, 1.5vw, 22px);
+  letter-spacing: 0.35em;
   line-height: 1.1;
   color: rgb(244, 241, 233);
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .nk-ticker-text {
+    letter-spacing: 0.65em;
+  }
 }
 
 /* Service Cards */
@@ -664,11 +715,19 @@ body:has(.nk-root) {
 }
 
 .nk-stack-card-static {
-  border-radius: 28px;
+  border-radius: 24px;
   border: 2.5px solid #222222;
-  box-shadow: 10px 10px 0px 0px #222222, 0 22px 44px -18px rgba(47, 58, 95, 0.24);
-  transform: rotate(var(--card-tilt, 0deg));
+  box-shadow: 7px 7px 0px 0px #222222, 0 22px 44px -18px rgba(47, 58, 95, 0.24);
+  transform: rotate(calc(var(--card-tilt, 0deg) * 0.45));
   transition: transform 0.32s cubic-bezier(0.2, 1.35, 0.38, 1), box-shadow 0.25s ease;
+}
+
+@media (min-width: 640px) {
+  .nk-stack-card-static {
+    border-radius: 28px;
+    box-shadow: 10px 10px 0px 0px #222222, 0 22px 44px -18px rgba(47, 58, 95, 0.24);
+    transform: rotate(var(--card-tilt, 0deg));
+  }
 }
 
 .nk-stack-card-static:hover {
@@ -917,12 +976,19 @@ body:has(.nk-root) {
 .nk-polaroid-card {
   position: relative;
   background: #fffdf8;
-  padding: 9px 9px 0;
-  width: 192px;
+  padding: 8px 8px 0;
+  width: 156px;
   flex-shrink: 0;
   box-shadow: 0 10px 22px rgba(47, 36, 24, 0.16), 0 2px 4px rgba(47, 36, 24, 0.1);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
   cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .nk-polaroid-card {
+    padding: 9px 9px 0;
+    width: 192px;
+  }
 }
 
 .nk-polaroid-card:hover {
@@ -980,11 +1046,11 @@ body:has(.nk-root) {
   display: grid;
   grid-template-columns: 1fr;
   align-items: center;
-  gap: 28px;
-  min-height: 450px;
-  border-radius: 36px;
+  gap: 22px;
+  min-height: auto;
+  border-radius: 28px;
   border: 1px solid rgba(0, 0, 0, 0.1);
-  padding: 28px;
+  padding: 22px;
   box-shadow: 0 24px 48px -18px rgba(24, 22, 40, 0.28);
 }
 
@@ -1001,6 +1067,14 @@ body:has(.nk-root) {
 }
 
 @media (min-width: 768px) {
+  .nk-project-card-grid {
+    gap: 28px;
+    border-radius: 36px;
+    padding: 36px;
+  }
+}
+
+@media (min-width: 1024px) {
   .nk-project-card-grid {
     grid-template-columns: 1.02fr 0.98fr;
     min-height: 470px;
@@ -1458,12 +1532,18 @@ body:has(.nk-root) {
   animation-play-state: paused !important;
 }
 
-/* Mobile adjustments */
-@media (max-width: 900px) {
-  .nk-nav-pill {
-    padding: 6px 10px 6px 16px;
-  }
+/* Tablet & mobile adjustments */
+@media (max-width: 1023px) {
   .nk-service-card .nk-svc-preview {
     display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .nk-wall-note {
+    transform: rotate(calc(var(--note-rotate, 0deg) * 0.45)) !important;
+  }
+  .nk-project-card-inner {
+    transform: none !important;
   }
 }

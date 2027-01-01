@@ -30,7 +30,7 @@ export default function ClockWidget() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: false }}
       transition={{ duration: 0.3, delay: 0.25 }}
-      className="md:w-80 shrink-0 bg-secondary/10 border border-white/5 hover:border-purple-500/20 rounded-3xl p-8 flex flex-col justify-between shadow-sm relative overflow-hidden group transition-colors"
+      className="md:w-64 lg:w-80 shrink-0 bg-secondary/10 border border-white/5 hover:border-purple-500/20 rounded-3xl p-6 lg:p-8 flex flex-col justify-between shadow-sm relative overflow-hidden group transition-colors"
     >
        {/* Header */}
        <div className="flex items-center justify-between w-full border-b border-white/10 pb-4 mb-2">
@@ -47,7 +47,7 @@ export default function ClockWidget() {
        </div>
 
        {/* Time */}
-       <div className="text-5xl font-mono font-bold text-white tracking-widest text-center py-4">
+       <div className="text-4xl lg:text-5xl font-mono font-bold text-white tracking-wider lg:tracking-widest text-center py-4 tabular-nums">
            {time}
        </div>
 

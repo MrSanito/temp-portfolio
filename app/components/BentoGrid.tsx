@@ -70,7 +70,7 @@ export default function BentoGrid() {
                         initial={{ opacity: 0, y: 15 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-zinc-900/70 border border-white/10 backdrop-blur-md self-start md:self-end"
+                        className="flex items-center gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-zinc-900/70 border border-white/10 backdrop-blur-md self-start md:self-end max-w-full overflow-x-auto no-scrollbar"
                     >
                         {tabs.map((tab) => {
                             const isActive = filter === tab.id;
@@ -78,7 +78,7 @@ export default function BentoGrid() {
                                 <button
                                     key={tab.id}
                                     onClick={() => setFilter(tab.id)}
-                                    className={`relative px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 flex items-center gap-2 ${
+                                    className={`relative px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-300 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 ${
                                         isActive
                                             ? "text-white"
                                             : "text-white/40 hover:text-white/80"

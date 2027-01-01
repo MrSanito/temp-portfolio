@@ -34,7 +34,7 @@ function LiveClock({ active = true }: { active?: boolean }) {
   return (
     <div
       className="select-none text-center"
-      style={{ width: 'max(96px, 9.2vw)', maxWidth: 134, color: '#2f3a5f' }}
+      style={{ width: 'clamp(82px, 24vw, 134px)', color: '#2f3a5f' }}
     >
       <svg viewBox="0 0 100 100" className="mb-1.5 block w-full drop-shadow-sm">
         <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="rgb(239, 175, 82)" strokeWidth="6" />
@@ -123,7 +123,7 @@ function TurntablePlayer() {
   return (
     <div
       className={`nk-player relative select-none ${isPlaying ? 'is-playing' : ''}`}
-      style={{ width: 'clamp(160px, 14.5vw, 215px)', aspectRatio: '400 / 480' }}
+      style={{ width: 'clamp(142px, 42vw, 215px)', aspectRatio: '400 / 480' }}
     >
       <audio
         ref={audioRef}
@@ -313,6 +313,24 @@ export function HeroNavbar() {
     return () => document.removeEventListener('mousedown', onClickOutside)
   }, [])
 
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setMobileOpen(false)
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setServicesOpen(false)
+        setMobileOpen(false)
+      }
+    }
+    window.addEventListener('resize', onResize, { passive: true })
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [])
+
   const scrollToSection = (id: string) => {
     setServicesOpen(false)
     setMobileOpen(false)
@@ -477,7 +495,7 @@ export function HeroNavbar() {
               href={EXTERNAL_LINKS.enquiryForm}
               target="_blank"
               rel="noopener noreferrer"
-              className="nk-nav-cta mt-2 w-full"
+              className="nk-nav-cta mt-2 inline-flex w-full"
             >
               START A PROJECT
             </a>
@@ -675,9 +693,9 @@ export function HeroSection({
         {!hideDesktopFrame && <HeroFloatingFrame frameRef={frameRef} />}
 
         {/* Center Hero Content */}
-        <div ref={centerRef} className="nk-parallax-center relative z-10 mx-auto flex w-full max-w-[920px] flex-col items-center px-6 pb-16 pt-8 text-center lg:pb-24 lg:pt-12">
-          {/* Mobile portrait shown above greeting */}
-          <div className="relative mb-6 w-[200px] sm:w-[230px] lg:hidden">
+        <div ref={centerRef} className="nk-parallax-center relative z-10 mx-auto flex w-full max-w-[920px] flex-col items-center px-4 pb-16 pt-6 text-center sm:px-6 sm:pt-8 lg:pb-24 lg:pt-12">
+          {/* Mobile & Tablet portrait shown above greeting */}
+          <div className="relative mb-5 w-[180px] sm:mb-6 sm:w-[230px] lg:hidden">
             <div className="nk-frame-hang relative">
               <img
                 src={PORTFOLIO_ASSETS.heroPortrait}
@@ -733,8 +751,8 @@ export function HeroSection({
             Get to know me →
           </a>
 
-          {/* Mobile Clock + Turntable */}
-          <div className="mt-10 flex items-center justify-center gap-6 lg:hidden">
+          {/* Mobile & Tablet Clock + Turntable */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:mt-10 sm:gap-8 lg:hidden">
             <LiveClock active={inView} />
             <TurntablePlayer />
           </div>

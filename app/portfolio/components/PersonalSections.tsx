@@ -102,8 +102,8 @@ export function BookshelfSection() {
       <div className="flex flex-col gap-16">
         {SHELVES.map((items, shelfIdx) => (
           <ScrollReveal key={shelfIdx} variant="up" delay={shelfIdx * 140} className="w-full">
-            <div className="nk-shelf-box px-4 pb-0 pt-8 sm:px-10">
-              <div className="flex flex-wrap items-end justify-center gap-6 sm:gap-8 lg:flex-nowrap lg:justify-evenly">
+            <div className="nk-shelf-box px-3 pb-0 pt-8 sm:px-10">
+              <div className="flex flex-wrap items-end justify-center gap-4 sm:gap-7 lg:flex-nowrap lg:justify-evenly lg:gap-8">
                 {items.map((item) => {
                   const isBook = item.type === 'book'
                   return isBook ? (
@@ -243,7 +243,7 @@ function FolderNode({
       </span>
 
       {hovered && (
-        <div className="nk-chiku-bubble pointer-events-none absolute -top-2 left-1/2 z-40 w-[230px] -translate-x-1/2 -translate-y-full rounded-xl border border-black/10 bg-white p-3 text-left text-[12px] leading-[1.45] text-[#222222] shadow-xl">
+        <div className="nk-chiku-bubble pointer-events-none absolute -top-2 left-1/2 z-40 hidden w-[230px] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-full rounded-xl border border-black/10 bg-white p-3 text-left text-[12px] leading-[1.45] text-[#222222] shadow-xl sm:block">
           {folder.description}
         </div>
       )}
@@ -351,14 +351,14 @@ export function CuriousSection() {
         ))}
       </div>
 
-      <div className="mx-auto flex max-w-[820px] flex-col items-center gap-10 xl:hidden">
+      <div className="mx-auto flex max-w-[820px] flex-col items-center gap-8 sm:gap-10 xl:hidden">
         <img
           src={PORTFOLIO_ASSETS.curiousCenterPortrait}
           alt="Things I'm curious about"
           loading="lazy"
-          className="w-[260px] object-contain sm:w-[320px]"
+          className="w-[220px] object-contain sm:w-[300px]"
         />
-        <div className="grid w-full grid-cols-2 gap-8 sm:grid-cols-4">
+        <div className="grid w-full grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 sm:gap-6">
           {CURIOUS_FOLDERS.map((folder, idx) => (
             <FolderNode key={folder.id} folder={folder} index={idx} />
           ))}
@@ -531,7 +531,7 @@ function ClotheslineRow({
       <div className="nk-rope-line" aria-hidden="true" />
       <div
         ref={trackRef}
-        className="-mt-1 flex w-max items-start gap-14 px-7 pb-8 pt-5"
+        className="-mt-1 flex w-max items-start gap-9 px-5 pb-8 pt-5 sm:gap-14 sm:px-7"
         style={{ willChange: 'transform' }}
       >
         {[...photos, ...photos].map((photo, idx) => (
@@ -601,7 +601,7 @@ export function PhotographySection() {
               type="button"
               onClick={() => setActivePhoto(null)}
               aria-label="Close photograph"
-              className="absolute -right-3 -top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#222] shadow-lg transition-transform hover:scale-105"
+              className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#222] shadow-lg transition-transform hover:scale-105 sm:-right-3 sm:-top-3"
             >
               <X size={18} />
             </button>
@@ -685,7 +685,7 @@ export function FooterSection() {
       onPointerLeave={onLeave}
       className="relative mx-auto w-full max-w-[1440px] overflow-hidden bg-[#fcf5ea]"
     >
-      <div className="relative min-h-[680px] w-full sm:min-h-[760px]">
+      <div className="relative min-h-[560px] w-full sm:min-h-[700px] lg:min-h-[760px]">
         <img
           ref={bgRef}
           src={PORTFOLIO_ASSETS.footerIllustration}
@@ -717,9 +717,9 @@ export function FooterSection() {
           />
         ))}
 
-        <div className="relative z-10 flex min-h-[680px] flex-col justify-between px-6 pb-8 pt-16 sm:min-h-[760px] sm:px-14 sm:pt-24">
+        <div className="relative z-10 flex min-h-[560px] flex-col justify-between px-5 pb-8 pt-14 sm:min-h-[700px] sm:px-12 sm:pt-20 lg:min-h-[760px] lg:px-14 lg:pt-24">
           <ScrollReveal variant="up" className="max-w-[680px]">
-            <h2 className="nk-footer-headline group inline-block text-[34px] font-medium leading-[1.04] tracking-[-0.02em] text-[#4a3b33] sm:text-[48px]">
+            <h2 className="nk-footer-headline group inline-block text-[28px] font-medium leading-[1.04] tracking-[-0.02em] text-[#4a3b33] sm:text-[42px] lg:text-[48px]">
               <span className="nk-font-grotesk relative inline-block">
                 LET&apos;S KEEP IN TOUCH !
                 <svg
@@ -753,7 +753,7 @@ export function FooterSection() {
               </a>
               <a
                 href={`mailto:${EXTERNAL_LINKS.email}`}
-                className="nk-font-display text-[16px] font-semibold text-[#4a3b33] hover:underline"
+                className="nk-font-display break-all text-[14px] font-semibold text-[#4a3b33] hover:underline sm:break-normal sm:text-[16px]"
               >
                 {EXTERNAL_LINKS.email}
               </a>
